@@ -5,7 +5,7 @@
   "Preview": "",
   "Desc": "Calm animated wallpaper whose colours follow the album art of what you're playing. Four scenes, clock, now-playing card, system stats and audio visualiser.",
   "Author": "mnmilford",
-  "License": "",
+  "License": "MIT",
   "Contact": "https://github.com/mnmilford/my-lively-wallpaper",
   "Type": 1,
   "FileName": "index.html",

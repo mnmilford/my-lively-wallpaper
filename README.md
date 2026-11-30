@@ -131,4 +131,8 @@ The workflow stamps the version into `LivelyInfo.json`, zips `wallpaper/` and at
 
 </details>
 
-All artwork is original. The scenes are inspired by car-soccer games, hacker films, synthwave and Vice City-style sunsets, but use no official logos, characters or game art.
+## License
+
+[MIT](LICENSE): free to use, modify and share, including in your own wallpapers, as long as the copyright notice comes along.
+
+All artwork is original. The scenes are inspired by car-soccer games, hacker films, synthwave and Vice City-style sunsets, but use no official logos, characters or game art. The fonts (Orbitron, Rajdhani and JetBrains Mono) are loaded from Google Fonts under the SIL Open Font License and aren't bundled in this repo.
