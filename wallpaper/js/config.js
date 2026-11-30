@@ -27,6 +27,13 @@
     drift: true,          // slow HUD drift to avoid burn-in on OLED panels
     nowPlaying: true,
     visualizer: true,
+    vizStyle: 'mirror',   // mirror | spectrum | wave | ring (halo behind the album art)
+    vizSensitivity: 1.5,  // gain multiplier (0.25–5)
+    vizAutoGain: true,    // normalise to the recent peak so quiet and loud tracks both fill the bars
+    vizSmoothing: .5,     // 0 = snappy, 1 = very fluid
+    vizBars: 64,          // 16–128
+    vizHeight: 1,         // size multiplier for the bottom visualiser
+    vizOpacity: .7,
     stats: true,
     intensity: 1,         // scene motion / glow multiplier
     accentOverride: '',   // '#rrggbb' forces the primary accent

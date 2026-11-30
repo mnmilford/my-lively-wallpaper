@@ -93,6 +93,19 @@ Then open `http://127.0.0.1:8787/`. With no Spotify credentials the page runs in
 
 On the Mac, use `bottomInset` to keep the visualizer clear of the Dock (try about 80).
 
+**Audio visualizer** (Lively `--audio`; on the Mac there's no audio feed, so it shows a gentle idle wave):
+
+| Setting | URL param | What it does |
+|---|---|---|
+| Style | `vizStyle=mirror\|spectrum\|wave\|ring` | Mirrored bars (bass in the centre), spectrum bars with falling peak caps, a smooth wave, or a halo of rays bursting from behind the album art |
+| Sensitivity | `vizSensitivity=1.5` | Gain multiplier, 0.25–5 |
+| Auto gain | `vizAutoGain=1` | Normalises to the recent peak (decays over about 5s), so quiet and loud tracks both fill the bars. A small noise gate keeps silence flat. |
+| Smoothing | `vizSmoothing=0.5` | 0 = snappy, 1 = very fluid |
+| Bar count | `vizBars=64` | 16–128 |
+| Height / Opacity | `vizHeight=1`, `vizOpacity=0.7` | Size and strength of the bottom visualizer |
+
+Turn on the status line to see `AUDIO LIVE`, `STALLED` or `NONE`, which shows whether Lively's audio feed is arriving. In the console, `SW.vizDebug()` shows the current gain peak and bar levels.
+
 In the console, `SW.debug.scene('arena')` switches scene and `SW.debug.step(90)` renders 90 frames.
 
 ## 5. Install in Lively (Windows)

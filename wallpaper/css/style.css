@@ -138,6 +138,9 @@ html, body {
   transition: transform 1s ease;
   opacity: .8;
 }
+/* halo visualiser: behind the cover AND behind the card's text (z-index -1 inside the card's isolated stacking context) */
+#vizRing { position: absolute; inset: -22%; width: 144%; height: 144%; display: none; z-index: -1; }
+.np { isolation: isolate; }
 .art-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); overflow: visible; }
 .art-ring rect {
   fill: none; stroke: rgb(var(--a1) / .55); stroke-width: .6; vector-effect: non-scaling-stroke;
@@ -191,8 +194,8 @@ html, body {
   position: absolute;
   left: 50%; transform: translateX(-50%);
   bottom: calc(var(--taskbar) + 1.2rem);
-  width: min(46vw, 120vh); height: 9vh;
-  opacity: .5;
+  width: min(46vw, 120vh); height: calc(9vh * var(--viz-h, 1));
+  opacity: .7; /* overridden from the vizOpacity setting */
 }
 
 /* status — bottom left */
@@ -211,7 +214,7 @@ html, body {
   .clock .time { font-size: 4.6rem; }
   .np { width: clamp(230px, 17rem, 520px); top: calc(var(--gutter-top) + 10rem); }
   .stats { width: clamp(230px, 17rem, 520px); }
-  #viz { width: 44vw; height: 8vh; left: 40%; }
+  #viz { width: 44vw; height: calc(8vh * var(--viz-h, 1)); left: 40%; }
 }
 /* very short viewports: drop stats if they would collide with the card */
 @media (max-height: 820px) {

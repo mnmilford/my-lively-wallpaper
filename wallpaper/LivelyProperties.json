@@ -29,6 +29,20 @@
   "seconds": { "type": "checkbox", "text": "Seconds", "value": false },
   "nowPlaying": { "type": "checkbox", "text": "Now playing card", "value": true },
   "visualizer": { "type": "checkbox", "text": "Audio visualiser", "value": true },
+
+  "lblViz": { "type": "label", "value": "AUDIO VISUALISER" },
+  "vizStyle": {
+    "type": "dropdown", "text": "Style", "value": 0,
+    "items": ["Mirrored bars (bass in centre)", "Spectrum bars + peak caps", "Smooth wave", "Halo behind album art"],
+    "help": "Halo draws rays bursting out from behind the now-playing cover."
+  },
+  "vizSensitivity": { "type": "slider", "text": "Sensitivity (%)", "min": 25, "max": 500, "step": 5, "value": 150,
+    "help": "How tall the bars get for a given loudness." },
+  "vizAutoGain": { "type": "checkbox", "text": "Auto gain (quiet tracks still fill the bars)", "value": true },
+  "vizSmoothing": { "type": "slider", "text": "Smoothing (%)  0 = snappy, 100 = fluid", "min": 0, "max": 100, "step": 5, "value": 50 },
+  "vizBars": { "type": "slider", "text": "Bar count", "min": 16, "max": 128, "step": 8, "value": 64 },
+  "vizHeight": { "type": "slider", "text": "Height (%)", "min": 50, "max": 250, "step": 10, "value": 100 },
+  "vizOpacity": { "type": "slider", "text": "Opacity (%)", "min": 10, "max": 100, "step": 5, "value": 70 },
   "stats": { "type": "checkbox", "text": "System stats", "value": true },
   "status": { "type": "checkbox", "text": "Status line (source / scene)", "value": false },
   "drift": { "type": "checkbox", "text": "Slow HUD drift (OLED burn-in guard)", "value": true },
