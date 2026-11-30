@@ -48,7 +48,7 @@
     if (!track) {
       el.np.dataset.state = 'idle';
       setText(el.title, 'Nothing playing');
-      setText(el.artist, SW.np.mode === 'relay' ? 'Spotify is idle' : 'Play something to sync colours');
+      setText(el.artist, 'Play something to sync colours');
       setText(el.album, '');
       showArt('');
       return;
@@ -120,7 +120,7 @@
   function computeBands(N, dt, t, playing) {
     haveAudio = performance.now() - lastAudio < 1500;
     if (!haveAudio) {
-      // no audio feed (Plash/macOS, or audio off): a slow synthetic wave so the HUD isn't dead
+      // no audio feed (plain browser preview, or audio off): a slow synthetic wave so the HUD isn't dead
       for (let i = 0; i < N; i++) {
         const x = i / N;
         band[i] = playing ? .22 + .14 * Math.sin(t * .9 + x * 9) * Math.sin(t * .31 + x * 3.7) : .05 + .03 * Math.sin(t * .6 + x * 12);

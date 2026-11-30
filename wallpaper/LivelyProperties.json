@@ -16,11 +16,9 @@
   "lblSource": { "type": "label", "value": "NOW PLAYING" },
   "source": {
     "type": "dropdown", "text": "Track source", "value": 0,
-    "items": ["Auto", "Windows media (Lively)", "Droplet relay (Spotify API)", "Demo", "Off"],
-    "help": "Windows media needs no Spotify login. Relay needs server/ deployed on your droplet."
+    "items": ["Auto", "Windows media (Spotify, browsers, players)", "Demo (no music needed)", "Off"],
+    "help": "Reads what's playing from Windows' media controls — works with the Spotify app, browsers and most players. No login needed."
   },
-  "relay": { "type": "textbox", "text": "Relay URL (blank = same origin)", "value": "" },
-  "key": { "type": "textbox", "text": "Relay view key", "value": "" },
 
   "lblHud": { "type": "label", "value": "HUD" },
   "hud": { "type": "checkbox", "text": "Show HUD", "value": true },

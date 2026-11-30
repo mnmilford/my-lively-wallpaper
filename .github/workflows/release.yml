@@ -1,0 +1,39 @@
+# Builds the Lively package and publishes it as a GitHub Release whenever a version tag is pushed:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+# The asset is always named SIGNAL-WALL.zip, so this link always points at the newest version:
+#   https://github.com/mnmilford/my-lively-wallpaper/releases/latest/download/SIGNAL-WALL.zip
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stamp version into LivelyInfo.json
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          # Lively expects a 4-part version (1.2.3 -> 1.2.3.0)
+          parts=$(echo "$ver" | awk -F. '{print NF}')
+          [ "$parts" -lt 4 ] && ver="$ver$(printf '.0%.0s' $(seq $parts 3))"
+          jq --arg v "$ver" '.AppVersion = $v' wallpaper/LivelyInfo.json > tmp.json && mv tmp.json wallpaper/LivelyInfo.json
+          cat wallpaper/LivelyInfo.json
+
+      - name: Build Lively package
+        run: cd wallpaper && zip -r -X ../SIGNAL-WALL.zip . -x '*.DS_Store'
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" SIGNAL-WALL.zip \
+            --title "SIGNAL//WALL $GITHUB_REF_NAME" \
+            --generate-notes

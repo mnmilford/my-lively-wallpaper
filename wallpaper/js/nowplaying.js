@@ -6,12 +6,11 @@
    Sources
    - lively : Lively Wallpaper's built-in Windows media-session hook (livelyCurrentTrack). No Spotify API,
               no auth; works with the Spotify desktop app. Needs "--system-nowplaying" in LivelyInfo.json.
-   - relay  : polls the droplet's /api/now-playing (server/server.js), which talks to the Spotify Web API.
-              Used on macOS (Plash) or in any normal browser.
-   - demo   : fake tracks with procedurally painted covers, to see the colour engine work with no music.
-   - auto   : lively if it fires, else relay if it answers, else demo.
+   - demo   : fake tracks with procedurally painted covers, to see the colour engine work with no music
+              (this is what you get when opening index.html in a normal browser).
+   - auto   : lively if it fires (or if Lively is detected), else demo.
 
-   Calm rules: a short gap (ad, 204, pause, skip) doesn't count as "nothing playing" for 15 s, so the
+   Calm rules: a short gap (ad, pause, skip) doesn't count as "nothing playing" for 15 s, so the
    palette and scene don't bounce; resuming the same song is not a track change. */
 (function () {
   'use strict';
@@ -22,18 +21,11 @@
   let currentKey = '';
   let mode = 'none';
   let gen = 0;                 // bumps on every mode change; stale async work checks it and bails
-  let relayTimer = 0, demoTimer = 0, autoTimer = 0, nullTimer = 0;
+  let demoTimer = 0, autoTimer = 0, nullTimer = 0;
   let livelyPayload;           // last raw livelyCurrentTrack payload (undefined = never received)
 
   const keyOf = t => t ? [t.title, t.artist, t.album, (t.art || '').length].join('|') : '';
   const sameSong = (a, b) => !!a && !!b && a.title === b.title && a.artist === b.artist;
-
-  function fetchT(url, ms = 8000) {
-    // AbortSignal.timeout isn't in older WKWebView; do it by hand
-    const ac = new AbortController();
-    const to = setTimeout(() => ac.abort(), ms);
-    return fetch(url, { cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(to));
-  }
 
   function loadImage(src) {
     return new Promise((resolve, reject) => {
@@ -101,56 +93,6 @@
     if (mode !== 'lively' && (cfg.source === 'auto' || cfg.source === 'lively')) { setMode('lively'); return; } // setMode replays
     if (mode === 'lively') applyLively(data);
   };
-
-  // ---------------- Relay (droplet) ----------------
-  function relayBase() { return (cfg.relay || '').replace(/\/+$/, ''); }
-  function relayUrl(path) {
-    const u = new URL(relayBase() + path, location.href);
-    if (cfg.key) u.searchParams.set('key', cfg.key);
-    return u.toString();
-  }
-
-  async function pollRelay() {
-    clearTimeout(relayTimer);
-    if (mode !== 'relay') return;
-    const myGen = gen;
-    let next = cfg.pollMs;
-    try {
-      const r = await fetchT(relayUrl('/api/now-playing'));
-      if (myGen !== gen) return;
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const j = await r.json();
-      if (myGen !== gen) return;
-      if (!j || !j.title) { update(null); next = 15000; }
-      else {
-        const at = Date.now() - (j.ageMs || 0);
-        update({
-          title: j.title, artist: j.artist, album: j.album,
-          art: j.art ? relayUrl('/api/art?u=' + encodeURIComponent(j.art)) : '',
-          isPlaying: !!j.isPlaying, progressMs: j.progressMs, durationMs: j.durationMs, at, source: 'Spotify',
-        });
-        if (!j.isPlaying) next = 15000;
-        else if (j.durationMs && j.progressMs != null) {
-          // poll right after the song should end, so the next song shows up promptly
-          const remaining = j.durationMs - j.progressMs - (j.ageMs || 0);
-          next = Math.max(1000, Math.min(cfg.pollMs, remaining + 600));
-        }
-      }
-      SW.emit('status', '');
-    } catch (e) {
-      if (myGen !== gen) return;
-      SW.emit('status', 'relay error: ' + (e.name === 'AbortError' ? 'timeout' : e.message));
-      next = Math.max(cfg.pollMs, 10000);
-    }
-    relayTimer = setTimeout(pollRelay, document.hidden ? next * 4 : next);
-  }
-
-  async function probeRelay() {
-    try {
-      const r = await fetchT(relayUrl('/api/now-playing'), 4000);
-      return r.ok && (r.headers.get('content-type') || '').includes('json');
-    } catch (e) { return false; }
-  }
 
   // ---------------- Demo ----------------
   // Fictional tracks; covers are painted on a canvas so they never taint pixel reads.
@@ -220,14 +162,13 @@
   }
 
   // ---------------- mode control ----------------
-  function clearTimers() { clearTimeout(relayTimer); clearTimeout(demoTimer); clearTimeout(autoTimer); }
+  function clearTimers() { clearTimeout(demoTimer); clearTimeout(autoTimer); }
   function setMode(m) {
     if (mode === m) return;
     mode = m; gen++;
     clearTimers();
     SW.emit('source', m);
-    if (m === 'relay') pollRelay();
-    else if (m === 'demo') demoNext();
+    if (m === 'demo') demoNext();
     else if (m === 'lively') { if (livelyPayload !== undefined) applyLively(livelyPayload); }
     else if (m === 'none') update(null);
   }
@@ -238,21 +179,18 @@
     if (mode === 'lively' && (s === 'auto' || s === 'lively')) return;
     if (s === 'off') return setMode('none');
     if (s === 'demo') return setMode('demo');
-    if (s === 'relay') return setMode('relay');
     if (s === 'lively') return setMode('lively');
-    // auto: give Lively a moment to call livelyCurrentTrack, then try the relay, then demo
+    // auto: give Lively a moment to call livelyCurrentTrack; outside Lively, fall back to the demo
     mode = 'auto-wait'; gen++;
     const myGen = gen;
-    autoTimer = setTimeout(async () => {
+    autoTimer = setTimeout(() => {
       if (myGen !== gen) return;
-      const ok = await probeRelay();
-      if (myGen !== gen) return;
-      setMode(ok ? 'relay' : (SW.isLively ? 'lively' : 'demo'));
+      setMode(SW.isLively ? 'lively' : 'demo');
     }, 2500);
   }
 
   SW.on('config', ({ key }) => {
-    if (key === 'source' || key === 'relay' || key === 'key') {
+    if (key === 'source') {
       // explicit source change: drop the old source's track right away (no grace period)
       clearTimers(); clearTimeout(nullTimer); nullTimer = 0;
       mode = 'restart'; gen++; currentKey = '\u0000'; current = null; lastReal = null;

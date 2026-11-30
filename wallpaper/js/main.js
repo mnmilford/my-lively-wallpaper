@@ -162,7 +162,7 @@
 
   // ---------- Lively hooks ----------
   const SCENE_ITEMS = ['auto', 'rain', 'arena', 'vice', 'circuit'];
-  const SOURCE_ITEMS = ['auto', 'lively', 'relay', 'demo', 'off'];
+  const SOURCE_ITEMS = ['auto', 'lively', 'demo', 'off'];
   const VIZ_ITEMS = ['mirror', 'spectrum', 'wave', 'ring'];
   let accentOn = false, accentVal = '#00e5ff';
   window.livelyPropertyListener = function (name, val) {
@@ -176,7 +176,6 @@
       case 'fps': case 'autoMinutes': case 'colorSpeed': case 'bottomInset': SW.set(name, +val); break;
       case 'useAccent': accentOn = !!val; SW.set('accentOverride', accentOn ? accentVal : ''); break;
       case 'accent': accentVal = val; if (accentOn) SW.set('accentOverride', val); break;
-      case 'relay': case 'key': SW.set(name, String(val || '').trim()); break;
       default: if (name in SW.DEFAULTS && typeof SW.DEFAULTS[name] === 'boolean') SW.set(name, !!val);
     }
   };
