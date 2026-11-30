@@ -96,6 +96,24 @@
     if (o.NameCpu) setText($('cpuName'), String(o.NameCpu).replace(/\(R\)|\(TM\)|CPU|Processor/gi, '').replace(/\s+/g, ' ').trim().toUpperCase());
   };
 
+  // Outside Lively (browser preview / README screenshots) there is no system feed; in demo mode, show
+  // gently drifting sample numbers so the preview matches the real layout. Never runs inside Lively.
+  setTimeout(function demoStats() {
+    if (statsSeen || SW.isLively || !SW.np || SW.np.mode !== 'demo') return;
+    let t = 0;
+    const feed = () => {
+      if (SW.isLively || SW.np.mode !== 'demo') return;
+      t += 1;
+      window.livelySystemInformation(JSON.stringify({
+        NameCpu: 'Demo CPU', CurrentCpu: 18 + 6 * Math.sin(t / 7), CurrentGpu3D: 34 + 9 * Math.sin(t / 5 + 1),
+        TotalRam: 32768, CurrentRamAvail: 17000 + 900 * Math.sin(t / 11),
+        CurrentNetDown: 1.6e6 + 6e5 * Math.sin(t / 3), CurrentNetUp: 2.2e5,
+      }));
+      setTimeout(feed, 2000);
+    };
+    feed();
+  }, 3000);
+
   // ---------- visualiser ----------
   // Pipeline: Lively's 128 FFT values -> log-spaced bands -> auto-gain (normalise to a slowly decaying
   // running peak, so quiet and loud tracks both fill the bars) -> sensitivity x soft-clip -> attack/release

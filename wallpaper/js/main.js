@@ -212,7 +212,8 @@
     acc += now - last; last = now;
     if (acc < frameMs - 1) return;
     const dt = Math.min(.1, acc / 1000); acc = acc % frameMs;
-    frame(dt, now);
+    // throttles use performance.now(): the rAF timestamp can run on a different clock (e.g. headless/virtual time)
+    frame(dt, performance.now());
   }
   function frame(dt, now) {
     S.dt = dt; S.t += dt; S.intensity = cfg.intensity;
