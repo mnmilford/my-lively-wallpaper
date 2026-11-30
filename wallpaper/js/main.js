@@ -160,6 +160,18 @@
     if (artGlow && Math.abs(S.mood - glowE) > .02) { glowE = S.mood; artGlow.style.setProperty('--mood', glowE.toFixed(2)); }
   }
 
+  // ---------- scene choice memory ----------
+  // The on-wallpaper buttons can't write into Lively's saved settings, so the last pick is kept in
+  // localStorage. On startup Lively replays its saved "scene" setting; for a few seconds after boot that
+  // replay is ignored if there's a remembered pick. After that, a change in Customise wins (and is remembered).
+  const STORE_KEY = 'signalwall.scene';
+  const bootAt = performance.now();
+  const remembered = () => { try { const v = localStorage.getItem(STORE_KEY); return SW.SCENES.includes(v) ? v : null; } catch (e) { return null; } };
+  const remember = v => { try { localStorage.setItem(STORE_KEY, v); } catch (e) { /* storage unavailable: fine */ } };
+  SW.pickScene = name => { if (!SW.SCENES.includes(name)) return; remember(name); SW.set('scene', name); };
+  // an explicit ?scene= in the URL beats the remembered pick
+  if (!new URLSearchParams(location.search).has('scene') && remembered()) cfg.scene = remembered();
+
   // ---------- Lively hooks ----------
   const SCENE_ITEMS = ['auto', 'rain', 'arena', 'vice', 'circuit'];
   const SOURCE_ITEMS = ['auto', 'lively', 'demo', 'off'];
@@ -168,7 +180,12 @@
   window.livelyPropertyListener = function (name, val) {
     SW.isLively = true;
     switch (name) {
-      case 'scene': SW.set('scene', SCENE_ITEMS[val] || 'auto'); break;
+      case 'scene': {
+        const v = SCENE_ITEMS[val] || 'auto';
+        if (performance.now() - bootAt < 4000 && remembered()) break; // startup replay: keep the on-wallpaper pick
+        remember(v); SW.set('scene', v);
+        break;
+      }
       case 'source': SW.set('source', SOURCE_ITEMS[val] || 'auto'); break;
       case 'vizStyle': SW.set('vizStyle', VIZ_ITEMS[val] || 'mirror'); break;
       case 'quality': case 'intensity': case 'vizSensitivity': case 'vizSmoothing': case 'vizHeight': case 'vizOpacity': SW.set(name, val / 100); break;

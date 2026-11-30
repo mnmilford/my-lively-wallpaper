@@ -28,6 +28,8 @@
       <div class="tagline"><span class="dot"></span><span id="sceneLabel">BOOTING</span></div>
     </section>
 
+    <!-- right-hand column: cards stack with one consistent gap (see .rail in style.css) -->
+    <div class="rail" id="rail">
     <section class="np card" id="np" data-state="idle">
       <div class="card-head">
         <span class="label">NOW PLAYING</span>
@@ -58,6 +60,18 @@
       <div class="stat"><span>RAM</span><div class="meter"><i id="mRam"></i></div><b id="vRam">--</b></div>
       <div class="stat"><span>NET</span><div class="net" id="vNet">--</div></div>
     </section>
+
+    <section class="scenes card" id="scenes">
+      <div class="card-head"><span class="label">SCENE</span><span class="src" id="sceneNow"></span></div>
+      <div class="scene-btns" role="radiogroup" aria-label="Scene">
+        <button type="button" data-scene="auto" role="radio">AUTO</button>
+        <button type="button" data-scene="rain" role="radio">RAIN</button>
+        <button type="button" data-scene="arena" role="radio">ARENA</button>
+        <button type="button" data-scene="vice" role="radio">VICE</button>
+        <button type="button" data-scene="circuit" role="radio">CIRCUIT</button>
+      </div>
+    </section>
+    </div>
 
     <canvas id="viz" aria-hidden="true"></canvas>
 

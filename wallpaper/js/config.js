@@ -32,6 +32,7 @@
     vizHeight: 1,         // size multiplier for the bottom visualiser
     vizOpacity: .7,
     stats: true,
+    sceneButtons: true,   // clickable scene selector card on the wallpaper itself
     intensity: 1,         // scene motion / glow multiplier
     accentOverride: '',   // '#rrggbb' forces the primary accent
     colorSpeed: 2.2,      // seconds for the palette cross-fade

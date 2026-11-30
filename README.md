@@ -5,7 +5,7 @@ An animated desktop wallpaper for **[Lively Wallpaper](https://github.com/rocksd
 ![Vice Sunset scene](docs/scene-vice.png)
 
 - 🎨 **Colours follow your music.** Every new song re-themes the whole desktop from its album cover. It works with the Spotify app, web browsers and most media players, with no login or account needed.
-- 🌆 **Four scenes**, rotating automatically every 30 minutes or locked to your favourite:
+- 🌆 **Four scenes**, rotating automatically every 30 minutes or locked to your favourite. Switch scenes with the **SCENE buttons on the wallpaper** itself:
 
   | | |
   |---|---|
@@ -29,13 +29,17 @@ An animated desktop wallpaper for **[Lively Wallpaper](https://github.com/rocksd
 
 That's it.
 
+### Switch scenes
+
+Click **AUTO**, **RAIN**, **ARENA**, **VICE** or **CIRCUIT** on the SCENE card at the bottom of the wallpaper's right-hand column. Your pick is remembered when you restart. In Auto, the card shows which scene is currently up.
+
 ### Customise
 
 In Lively, right-click the SIGNAL//WALL tile and choose **Customise**:
 
 | Section | Options |
 |---|---|
-| Scene | Auto-rotate or pick one, how often to rotate, motion intensity |
+| Scene | Auto-rotate or pick one, how often to rotate, motion intensity, show or hide the on-wallpaper scene buttons |
 | Colour | Fade speed, or override the main accent colour |
 | Now playing | Source: Auto, Windows media, Demo (no music needed) or Off |
 | HUD | Clock (24h and seconds), now-playing card, system stats, status line, taskbar margin |
@@ -52,6 +56,7 @@ Download the latest zip again, drag it into Lively, then right-click the old til
 - **The visualizer barely moves.** Turn on **Status line** in Customise.
   - If it shows `AUDIO LIVE`, raise **Sensitivity**, or make sure **Auto gain** is on.
   - If it shows `AUDIO NONE`, Lively isn't sending audio to the wallpaper. Check Lively's own audio settings.
+- **The SCENE buttons don't respond to clicks.** In Lively, open **Settings**, then **Wallpaper**, and set **Wallpaper Input** to **Mouse**. Lively only forwards clicks to the wallpaper with that on. You can also switch scenes from Customise.
 - **It uses too much GPU.** Lower **Frame-rate cap** or **Render resolution** in Customise. Lively also pauses the wallpaper automatically when a fullscreen app or game is running.
 - **The bottom of the HUD sits under the taskbar.** Raise **Bottom margin** in Customise.
 

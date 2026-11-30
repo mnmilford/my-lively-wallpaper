@@ -252,6 +252,20 @@
     }
   }
 
+  // ---------- scene selector ----------
+  const sceneCard = $('scenes');
+  const sceneBtns = [...sceneCard.querySelectorAll('button[data-scene]')];
+  sceneBtns.forEach(b => b.addEventListener('click', () => { SW.pickScene(b.dataset.scene); b.blur(); }));
+  function syncSceneButtons() {
+    sceneBtns.forEach(b => {
+      const on = String(b.dataset.scene === cfg.scene);
+      if (b.getAttribute('aria-checked') !== on) b.setAttribute('aria-checked', on);
+    });
+    // in Auto, show which scene is currently up
+    const cur = SW.scenes && SW.scenes[SW.currentSceneName];
+    setText($('sceneNow'), cfg.scene === 'auto' && cur ? '▸ ' + cur.label : '');
+  }
+
   // ---------- visibility ----------
   let lastStatus = '';
   function applyVisibility() {
@@ -262,8 +276,13 @@
     document.documentElement.style.setProperty('--viz-h', String(cfg.vizHeight));
     el.stats.hidden = !(cfg.stats && statsSeen);
     el.status.hidden = !(cfg.status || /error/.test(lastStatus));
+    sceneCard.hidden = !cfg.sceneButtons;
   }
-  SW.on('config', ({ key }) => { applyVisibility(); if (key === 'seconds' || key === 'clock24') tickClock(); });
+  SW.on('config', ({ key }) => {
+    applyVisibility();
+    if (key === 'seconds' || key === 'clock24') tickClock();
+    if (key === 'scene') syncSceneButtons();
+  });
 
   SW.on('source', () => setStatus());
   SW.on('status', s => { lastStatus = s || ''; setStatus(); applyVisibility(); });
@@ -280,7 +299,7 @@
       if (cfg.hud && cfg.visualizer) drawViz(t, P, dt || 1 / 30);
       else { show(el.viz, false); show(ringCanvas, false); }
     },
-    setScene(label) { setText(el.sceneLabel, label); setStatus(); },
+    setScene(label) { setText(el.sceneLabel, label); setStatus(); syncSceneButtons(); },
     setStatus,
   };
 })();

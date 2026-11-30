@@ -3,8 +3,9 @@
   "scene": {
     "type": "dropdown", "text": "Scene", "value": 0,
     "items": ["Auto (rotate)", "Glyph Rain", "Arena", "Vice Sunset", "Circuit"],
-    "help": "Auto rotates scenes on a timer, switching at the next track boundary."
+    "help": "Auto rotates scenes on a timer, switching at the next track boundary. You can also click the SCENE buttons on the wallpaper itself."
   },
+  "sceneButtons": { "type": "checkbox", "text": "Show scene buttons on the wallpaper", "value": true },
   "autoMinutes": { "type": "slider", "text": "Auto: rotate every N minutes (0 = every track change)", "min": 0, "max": 120, "step": 5, "value": 30 },
   "intensity": { "type": "slider", "text": "Motion / glow intensity (%)", "min": 30, "max": 200, "step": 5, "value": 100 },
 

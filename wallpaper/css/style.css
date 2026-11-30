@@ -116,12 +116,16 @@ html, body {
 }
 .clock .dot { width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--a1)); box-shadow: 0 0 .6rem rgb(var(--a1) / .7); }
 
-/* now playing — right column */
-.np {
+/* right column: now playing, system, scene — one stack, one gap */
+.rail {
+  position: absolute;
   right: var(--gutter-x);
   top: calc(var(--gutter-top) + 11.5rem);
   width: clamp(250px, 19rem, 620px);
+  display: flex; flex-direction: column;
+  gap: var(--rail-gap, 1.1rem);
 }
+.rail > .card { position: relative; }
 .art-wrap { position: relative; aspect-ratio: 1; margin-bottom: 1rem; }
 .art-wrap img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
@@ -175,13 +179,31 @@ html, body {
 .swatches { display: flex; gap: .35rem; margin-top: .8rem; }
 .swatches i { flex: 1; height: .45rem; border-radius: 2px; opacity: .9; }
 
-/* system stats — bottom right */
-.stats {
-  right: var(--gutter-x);
-  bottom: calc(var(--taskbar) + 2.2rem);
-  width: clamp(250px, 19rem, 620px);
-  padding: .9rem 1.2rem 1rem;
+/* system stats */
+.stats { padding: .9rem 1.2rem 1rem; }
+
+/* scene selector — the only clickable part of the HUD (Lively forwards mouse input to the wallpaper) */
+.scenes { padding: .9rem 1.2rem 1rem; }
+.scenes .card-head { margin-bottom: .7rem; }
+.scene-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; }
+.scene-btns button {
+  pointer-events: auto; cursor: pointer;
+  font: 600 .58rem/1 var(--font-mono); letter-spacing: .12em;
+  color: rgb(var(--ink) / .6);
+  background: rgb(var(--ink) / .05);
+  border: 1px solid rgb(var(--ink) / .12);
+  border-radius: .35rem;
+  padding: .55rem 0;
+  transition: color .4s ease, background .4s ease, border-color .4s ease, box-shadow .4s ease;
 }
+.scene-btns button:hover { color: rgb(var(--ink)); border-color: rgb(var(--a1) / .5); }
+.scene-btns button[aria-checked="true"] {
+  color: rgb(var(--a1t));
+  background: rgb(var(--a1) / .14);
+  border-color: rgb(var(--a1) / .7);
+  box-shadow: 0 0 .8rem rgb(var(--a1) / .25) inset;
+}
+.scene-btns button:focus-visible { outline: 1px solid rgb(var(--a1t)); outline-offset: 2px; }
 .stat { display: grid; grid-template-columns: 2.6rem 1fr 3.2rem; align-items: center; gap: .6rem; margin: .35rem 0; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; }
 .stat span { color: rgb(var(--ink) / .6); }
 .stat b { text-align: right; font-weight: 600; color: rgb(var(--ink)); }
@@ -212,14 +234,14 @@ html, body {
 /* ---------- narrower screens (16:10 laptops, 16:9) ---------- */
 @media (max-aspect-ratio: 19/10) {
   .clock .time { font-size: 4.6rem; }
-  .np { width: clamp(230px, 17rem, 520px); top: calc(var(--gutter-top) + 10rem); }
-  .stats { width: clamp(230px, 17rem, 520px); }
+  .rail { width: clamp(230px, 17rem, 520px); top: calc(var(--gutter-top) + 10rem); }
   #viz { width: 44vw; height: calc(8vh * var(--viz-h, 1)); left: 40%; }
 }
-/* very short viewports: drop stats if they would collide with the card */
+/* very short viewports (e.g. 16:10 laptops): drop stats so the column fits; scene buttons stay */
 @media (max-height: 820px) {
   .stats { display: none; }
   .np .album { display: none; }
+  .rail { --rail-gap: .9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
