@@ -1,0 +1,10 @@
+# build output (rebuild with tools/package-lively.ps1)
+dist/
+
+# secrets + runtime state on the droplet
+server/.env
+server/data/
+
+node_modules/
+.DS_Store
+Thumbs.db

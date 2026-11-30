@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 900" width="520" height="900">
+  <!-- SIGNAL//WALL — original palm silhouette. Solid black so the canvas can tint it with the album palette. -->
+  <defs>
+    <path id="frond" d="M0,0 C70,-52 170,-58 238,4 C214,-4 192,-2 172,6 L184,24 L156,14 L162,36 L132,22 L134,46 L104,28 L102,50 L76,30 L70,48 L48,26 L36,40 L28,18 C18,12 8,6 0,0 Z"/>
+  </defs>
+  <g fill="#000">
+    <!-- trunk: gentle S-curve, tapering -->
+    <path d="M232,900 C224,760 214,620 226,480 C236,370 262,270 268,190 L284,190 C280,272 256,372 248,482 C238,622 252,762 262,900 Z"/>
+    <!-- trunk rings (subtle notches) -->
+    <g opacity="1">
+      <rect x="226" y="820" width="38" height="5" rx="2"/>
+      <rect x="222" y="720" width="38" height="5" rx="2"/>
+      <rect x="222" y="620" width="36" height="5" rx="2"/>
+      <rect x="226" y="520" width="34" height="5" rx="2"/>
+      <rect x="234" y="420" width="32" height="5" rx="2"/>
+      <rect x="246" y="320" width="28" height="5" rx="2"/>
+      <rect x="256" y="240" width="26" height="5" rx="2"/>
+    </g>
+    <!-- crown -->
+    <g transform="translate(276,190)">
+      <circle r="16"/>
+      <use xlink:href="#frond" href="#frond" transform="rotate(-8) scale(1.05)"/>
+      <use xlink:href="#frond" href="#frond" transform="rotate(22) scale(0.95)"/>
+      <use xlink:href="#frond" href="#frond" transform="rotate(-40) scale(0.9)"/>
+      <use xlink:href="#frond" href="#frond" transform="rotate(-70) scale(0.7)"/>
+      <use xlink:href="#frond" href="#frond" transform="rotate(55) scale(0.78)"/>
+      <g transform="scale(-1,1)">
+        <use xlink:href="#frond" href="#frond" transform="rotate(-6) scale(1.0)"/>
+        <use xlink:href="#frond" href="#frond" transform="rotate(26) scale(0.92)"/>
+        <use xlink:href="#frond" href="#frond" transform="rotate(-36) scale(0.86)"/>
+        <use xlink:href="#frond" href="#frond" transform="rotate(-66) scale(0.66)"/>
+        <use xlink:href="#frond" href="#frond" transform="rotate(58) scale(0.74)"/>
+      </g>
+    </g>
+  </g>
+</svg>

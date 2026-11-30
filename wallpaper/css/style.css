@@ -1,0 +1,224 @@
+/* SIGNAL//WALL — layout + HUD styling.
+   Palette lives in CSS vars as "r g b" triplets, written by js/main.js as the album palette eases in.
+   Sizing is driven by viewport HEIGHT (vh) so 3440x1440 and a 16:10 laptop read the same. */
+
+:root {
+  --bg: 6 8 14;
+  --bg2: 16 20 34;
+  --a1: 0 229 255;     /* primary accent */
+  --a2: 255 46 136;    /* secondary accent */
+  --a3: 124 92 255;    /* tertiary accent */
+  --ink: 232 240 255;  /* text */
+  --a1t: 120 240 255;  /* text-safe (lifted) primary accent */
+
+  --font-display: "Orbitron", "Segoe UI", system-ui, sans-serif;
+  --font-ui: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* Root scale: ~21.6px at 3440x1440, floors at 12px on a 1204x753 (MacBook Neo, default scaling) viewport */
+  font-size: clamp(12px, calc(0.9vh + 0.25vw), 24px);
+
+  --gutter-x: clamp(16px, 3.2vw, 140px);
+  --gutter-top: clamp(28px, 6vh, 110px);
+  --taskbar: clamp(0px, 5.2vh, 72px);   /* keep clear of Windows taskbar / macOS dock */
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: rgb(var(--bg));
+  color: rgb(var(--ink));
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- post FX ---------- */
+#fx { position: fixed; inset: 0; pointer-events: none; }
+#fx > div { position: absolute; inset: 0; }
+.vignette {
+  background:
+    radial-gradient(ellipse 75% 85% at 45% 50%, transparent 55%, rgb(0 0 0 / .55) 100%),
+    linear-gradient(180deg, rgb(0 0 0 / .25), transparent 18%, transparent 80%, rgb(0 0 0 / .45));
+}
+.scanlines {
+  /* plain alpha, no blend mode: a full-screen mix-blend pass every frame isn't worth a 2% effect */
+  background: repeating-linear-gradient(180deg, rgb(0 0 0 / .1) 0 1px, transparent 1px 3px);
+}
+.grain {
+  opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+#fade { background: rgb(var(--bg)); opacity: 0; transition: opacity 1.3s ease-in-out; } /* keep in sync with FADE_MS in main.js */
+#fade.on { opacity: 1; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; }
+/* burn-in guard: the whole HUD wanders a few px over 20 minutes, in sub-pixel steps (no shimmer) */
+#hud.drift { animation: hud-drift 1200s steps(240) infinite; }
+@keyframes hud-drift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(7px, -4px); }
+  50% { transform: translate(-3px, 6px); }
+  75% { transform: translate(-8px, -2px); }
+}
+
+.card {
+  position: absolute;
+  /* fairly opaque instead of backdrop-filter: re-blurring a live 3440px canvas every frame is costly,
+     and a solid card reads better */
+  background:
+    linear-gradient(160deg, rgb(var(--bg2) / .86), rgb(var(--bg) / .84));
+  border: 1px solid rgb(var(--a1) / .22);
+  border-radius: .9rem;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / .4) inset,
+    0 1.2rem 3rem rgb(0 0 0 / .45),
+    0 0 2.4rem rgb(var(--a1) / .1);
+  padding: 1.1rem 1.2rem 1.2rem;
+}
+.card-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .22em;
+  color: rgb(var(--ink) / .55);
+  margin-bottom: .9rem;
+}
+.card-head .label { color: rgb(var(--a1)); text-shadow: 0 0 .6rem rgb(var(--a1) / .6); }
+.card-head .src { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+
+/* clock — top right */
+.clock {
+  position: absolute; top: var(--gutter-top); right: var(--gutter-x);
+  text-align: right;
+}
+.clock .time {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 5.4rem; line-height: .95; letter-spacing: .04em;
+  color: rgb(var(--ink));
+  text-shadow: 0 0 1.2rem rgb(var(--a1) / .55), 0 0 3.5rem rgb(var(--a2) / .35);
+}
+.clock .colon { color: rgb(var(--a1)); opacity: .8; padding: 0 .04em; }
+.clock .sec { font-size: .32em; color: rgb(var(--a2)); margin-left: .25em; vertical-align: .15em; letter-spacing: .08em; }
+.clock .date {
+  margin-top: .55rem;
+  font-family: var(--font-mono); font-size: .95rem; letter-spacing: .38em;
+  color: rgb(var(--ink) / .75);
+}
+.clock .tagline {
+  margin-top: .45rem; display: inline-flex; align-items: center; gap: .55rem;
+  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .3em; color: rgb(var(--a1) / .85);
+}
+.clock .dot { width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--a1)); box-shadow: 0 0 .6rem rgb(var(--a1) / .7); }
+
+/* now playing — right column */
+.np {
+  right: var(--gutter-x);
+  top: calc(var(--gutter-top) + 11.5rem);
+  width: clamp(250px, 19rem, 620px);
+}
+.art-wrap { position: relative; aspect-ratio: 1; margin-bottom: 1rem; }
+.art-wrap img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  border-radius: .5rem; opacity: 0; transition: opacity 1.4s ease, filter 1.4s ease;
+}
+.art-wrap img.on { opacity: 1; }
+.np[data-state="idle"] .art-wrap img { opacity: 0; }
+.np[data-state="paused"] .art-wrap img { filter: grayscale(.6) brightness(.7); }
+.art-glow {
+  position: absolute; inset: -12%;
+  background: radial-gradient(closest-side, rgb(var(--a1) / .4), rgb(var(--a2) / .16) 60%, transparent);
+  filter: blur(24px);
+  transform: scale(calc(1 + var(--mood, 0) * .05));
+  transition: transform 1s ease;
+  opacity: .8;
+}
+.art-ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); overflow: visible; }
+.art-ring rect {
+  fill: none; stroke: rgb(var(--a1) / .55); stroke-width: .6; vector-effect: non-scaling-stroke;
+  stroke-dasharray: 18 7 3 7;
+}
+.corner { position: absolute; width: 1.1rem; height: 1.1rem; border: 2px solid rgb(var(--a2) / .7); }
+.corner.tl { top: -.7rem; left: -.7rem; border-right: 0; border-bottom: 0; }
+.corner.tr { top: -.7rem; right: -.7rem; border-left: 0; border-bottom: 0; }
+.corner.bl { bottom: -.7rem; left: -.7rem; border-right: 0; border-top: 0; }
+.corner.br { bottom: -.7rem; right: -.7rem; border-left: 0; border-top: 0; }
+
+.meta { min-width: 0; }
+.meta .title {
+  font-family: var(--font-display); font-weight: 700; font-size: 1.35rem; line-height: 1.15;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: rgb(var(--ink));
+  text-shadow: 0 0 .8rem rgb(var(--a1) / .4);
+}
+.meta .artist { margin-top: .3rem; font-size: 1.1rem; font-weight: 600; color: rgb(var(--a1t)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meta .album { margin-top: .1rem; font-size: .9rem; color: rgb(var(--ink) / .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.progress { margin-top: .9rem; height: 3px; background: rgb(var(--ink) / .12); border-radius: 2px; overflow: hidden; }
+.progress .bar {
+  height: 100%; width: 100%;
+  transform-origin: left center; transform: scaleX(0); transition: transform 1s linear;
+  background: linear-gradient(90deg, rgb(var(--a2)), rgb(var(--a1)));
+}
+/* no duration (Lively/Windows media): hide the bar rather than animate an endless indeterminate one */
+.np.no-dur .progress, .np.no-dur .times { display: none; }
+.times { display: flex; justify-content: space-between; margin-top: .35rem; font-family: var(--font-mono); font-size: .6rem; color: rgb(var(--ink) / .5); min-height: .8rem; }
+
+.swatches { display: flex; gap: .35rem; margin-top: .8rem; }
+.swatches i { flex: 1; height: .45rem; border-radius: 2px; opacity: .9; }
+
+/* system stats — bottom right */
+.stats {
+  right: var(--gutter-x);
+  bottom: calc(var(--taskbar) + 2.2rem);
+  width: clamp(250px, 19rem, 620px);
+  padding: .9rem 1.2rem 1rem;
+}
+.stat { display: grid; grid-template-columns: 2.6rem 1fr 3.2rem; align-items: center; gap: .6rem; margin: .35rem 0; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; }
+.stat span { color: rgb(var(--ink) / .6); }
+.stat b { text-align: right; font-weight: 600; color: rgb(var(--ink)); }
+.meter { height: .38rem; background: rgb(var(--ink) / .1); border-radius: 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 100%; transform-origin: left center; transform: scaleX(0); background: linear-gradient(90deg, rgb(var(--a1)), rgb(var(--a2))); transition: transform 1.5s ease; }
+.stat .net { grid-column: 2 / 4; text-align: right; color: rgb(var(--ink)); }
+
+/* visualizer — bottom centre, over the scene's focal area */
+#viz {
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--taskbar) + 1.2rem);
+  width: min(46vw, 120vh); height: 9vh;
+  opacity: .5;
+}
+
+/* status — bottom left */
+.status {
+  position: absolute; left: var(--gutter-x); bottom: calc(var(--taskbar) + 1.4rem);
+  display: flex; align-items: center; gap: .7rem;
+  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .2em; color: rgb(var(--ink) / .55);
+}
+.status .emblem { width: 1.6rem; height: 1.6rem; color: rgb(var(--a1)); filter: drop-shadow(0 0 .4rem rgb(var(--a1) / .8)); }
+.status .brand { font-family: var(--font-display); font-weight: 900; letter-spacing: .28em; color: rgb(var(--ink) / .9); font-size: .72rem; }
+.status .brand em { font-style: normal; color: rgb(var(--a2)); }
+.status .sep { width: 2.4rem; height: 1px; background: rgb(var(--ink) / .3); }
+
+/* ---------- narrower screens (16:10 laptops, 16:9) ---------- */
+@media (max-aspect-ratio: 19/10) {
+  .clock .time { font-size: 4.6rem; }
+  .np { width: clamp(230px, 17rem, 520px); top: calc(var(--gutter-top) + 10rem); }
+  .stats { width: clamp(230px, 17rem, 520px); }
+  #viz { width: 44vw; height: 8vh; left: 40%; }
+}
+/* very short viewports: drop stats if they would collide with the card */
+@media (max-height: 820px) {
+  .stats { display: none; }
+  .np .album { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hud.drift { animation: none; }
+}

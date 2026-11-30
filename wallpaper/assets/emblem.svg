@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- SIGNAL//WALL emblem: hex frame, signal chevrons, circuit S. Uses currentColor so it follows the palette when inlined. -->
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M60,6 L107,33 L107,87 L60,114 L13,87 L13,33 Z" stroke-width="5"/>
+    <path d="M60,18 L97,39 L97,81 L60,102 L23,81 L23,39 Z" stroke-width="1.5" opacity=".45"/>
+    <path d="M78,40 H52 a10,10 0 0 0 0,20 H68 a10,10 0 0 1 0,20 H42" stroke-width="7"/>
+    <circle cx="78" cy="40" r="4" fill="currentColor"/>
+    <circle cx="42" cy="80" r="4" fill="currentColor"/>
+  </g>
+</svg>

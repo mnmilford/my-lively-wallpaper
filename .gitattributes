@@ -1,0 +1,6 @@
+# LF everywhere: server files are deployed to a Linux droplet
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.zip binary

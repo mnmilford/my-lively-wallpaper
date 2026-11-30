@@ -1,0 +1,40 @@
+{
+  "lblScene": { "type": "label", "value": "SCENE" },
+  "scene": {
+    "type": "dropdown", "text": "Scene", "value": 0,
+    "items": ["Auto (rotate)", "Glyph Rain", "Arena", "Vice Sunset", "Circuit"],
+    "help": "Auto rotates scenes on a timer, switching at the next track boundary."
+  },
+  "autoMinutes": { "type": "slider", "text": "Auto: rotate every N minutes (0 = every track change)", "min": 0, "max": 120, "step": 5, "value": 30 },
+  "intensity": { "type": "slider", "text": "Motion / glow intensity (%)", "min": 30, "max": 200, "step": 5, "value": 100 },
+
+  "lblColour": { "type": "label", "value": "COLOUR" },
+  "colorSpeed": { "type": "slider", "text": "Colour fade (seconds)", "min": 0, "max": 8, "step": 0.5, "value": 2.2 },
+  "useAccent": { "type": "checkbox", "text": "Override primary accent", "value": false },
+  "accent": { "type": "color", "text": "Accent colour", "value": "#00E5FF" },
+
+  "lblSource": { "type": "label", "value": "NOW PLAYING" },
+  "source": {
+    "type": "dropdown", "text": "Track source", "value": 0,
+    "items": ["Auto", "Windows media (Lively)", "Droplet relay (Spotify API)", "Demo", "Off"],
+    "help": "Windows media needs no Spotify login. Relay needs server/ deployed on your droplet."
+  },
+  "relay": { "type": "textbox", "text": "Relay URL (blank = same origin)", "value": "" },
+  "key": { "type": "textbox", "text": "Relay view key", "value": "" },
+
+  "lblHud": { "type": "label", "value": "HUD" },
+  "hud": { "type": "checkbox", "text": "Show HUD", "value": true },
+  "clock": { "type": "checkbox", "text": "Clock", "value": true },
+  "clock24": { "type": "checkbox", "text": "24-hour clock", "value": true },
+  "seconds": { "type": "checkbox", "text": "Seconds", "value": false },
+  "nowPlaying": { "type": "checkbox", "text": "Now playing card", "value": true },
+  "visualizer": { "type": "checkbox", "text": "Audio visualiser", "value": true },
+  "stats": { "type": "checkbox", "text": "System stats", "value": true },
+  "status": { "type": "checkbox", "text": "Status line (source / scene)", "value": false },
+  "drift": { "type": "checkbox", "text": "Slow HUD drift (OLED burn-in guard)", "value": true },
+  "bottomInset": { "type": "slider", "text": "Bottom margin for taskbar, px (-1 = auto)", "min": -1, "max": 200, "step": 1, "value": -1 },
+
+  "lblPerf": { "type": "label", "value": "PERFORMANCE" },
+  "fps": { "type": "slider", "text": "Frame cap (fps)", "min": 10, "max": 60, "step": 5, "value": 30 },
+  "quality": { "type": "slider", "text": "Render resolution (%)", "min": 40, "max": 150, "step": 10, "value": 100 }
+}

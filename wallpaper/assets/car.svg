@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 220" width="600" height="220">
+  <!-- SIGNAL//WALL — original low-wedge "rocket car" silhouette (facing right).
+       Solid black + even-odd cutouts so the canvas can tint it. -->
+  <g fill="#000" fill-rule="evenodd">
+    <!-- body with cabin-glass cutout -->
+    <path d="M18,160 L22,118 L46,108 L38,82 L106,78 L110,94 L176,90 L254,56 L344,50 L404,72 L520,100 L584,120 L592,146 L566,162 L520,162
+             A50,50 0 0 0 420,162 L180,162 A50,50 0 0 0 80,162 Z
+             M264,66 L338,61 L382,82 L252,86 Z"/>
+    <!-- boost nozzle -->
+    <path d="M2,122 L22,118 L22,144 L2,142 Z"/>
+    <!-- wheels: tyre ring + hub -->
+    <path d="M130,118 a44,44 0 1,0 0.1,0 Z M130,136 a26,26 0 1,1 -0.1,0 Z"/>
+    <circle cx="130" cy="162" r="9"/>
+    <path d="M470,118 a44,44 0 1,0 0.1,0 Z M470,136 a26,26 0 1,1 -0.1,0 Z"/>
+    <circle cx="470" cy="162" r="9"/>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- SIGNAL//WALL — original faceted arena ball (standalone asset; the canvas scene draws its own palette-tinted version). -->
+  <defs>
+    <radialGradient id="b" cx="38%" cy="32%" r="70%">
+      <stop offset="0" stop-color="#f4f6ff"/>
+      <stop offset=".55" stop-color="#9aa3b8"/>
+      <stop offset="1" stop-color="#2a2f3c"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="100" cy="100" r="92"/></clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="92" fill="url(#b)"/>
+  <g clip-path="url(#c)" fill="none" stroke="#1a1d26" stroke-width="3" stroke-linejoin="round" opacity=".8">
+    <path d="M100,62 L134,86 L121,126 L79,126 L66,86 Z" fill="#1a1d26" fill-opacity=".85"/>
+    <path d="M100,62 L100,14 M134,86 L178,70 M121,126 L148,166 M79,126 L52,166 M66,86 L22,70"/>
+    <path d="M100,14 L150,30 L178,70 M178,70 L184,122 L148,166 M148,166 L100,186 L52,166 M52,166 L16,122 L22,70 M22,70 L50,30 L100,14"/>
+  </g>
+  <circle cx="100" cy="100" r="92" fill="none" stroke="#00e5ff" stroke-width="3" opacity=".9"/>
+  <ellipse cx="74" cy="58" rx="26" ry="14" fill="#fff" opacity=".35" transform="rotate(-25 74 58)"/>
+</svg>

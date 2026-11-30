@@ -1,0 +1,14 @@
+{
+  "AppVersion": "1.0.0.0",
+  "Title": "SIGNAL//WALL",
+  "Thumbnail": "",
+  "Preview": "",
+  "Desc": "Album-reactive wallpaper: colours follow the Spotify cover via Windows media. Scenes: glyph rain, neon arena, vice sunset, circuit.",
+  "Author": "you",
+  "License": "Personal use",
+  "Contact": "",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--system-nowplaying --audio --system-information --pause-event true",
+  "IsAbsolutePath": false
+}

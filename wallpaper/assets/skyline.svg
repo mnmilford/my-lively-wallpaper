@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 300" width="1600" height="300" preserveAspectRatio="none">
+  <!-- SIGNAL//WALL — original coastal-city skyline silhouette (art-deco step tops, towers, cranes). -->
+  <g fill="#000">
+    <rect x="0" y="230" width="1600" height="70"/>
+    <rect x="20" y="190" width="60" height="110"/>
+    <rect x="86" y="150" width="44" height="150"/>
+    <path d="M136,300 V120 h20 v-14 h16 v14 h20 V300 Z"/>
+    <rect x="200" y="200" width="70" height="100"/>
+    <path d="M280,300 V90 l30,-26 l30,26 V300 Z"/>
+    <rect x="306" y="30" width="6" height="40"/>
+    <rect x="352" y="170" width="54" height="130"/>
+    <path d="M414,300 V130 h14 v-12 h14 v-12 h30 v12 h14 v12 h14 V300 Z"/>
+    <rect x="516" y="210" width="80" height="90"/>
+    <path d="M604,300 V60 h56 V300 Z"/>
+    <path d="M610,60 L632,20 L654,60 Z"/>
+    <rect x="630" y="0" width="4" height="22"/>
+    <rect x="668" y="160" width="40" height="140"/>
+    <rect x="714" y="120" width="62" height="180"/>
+    <path d="M782,300 V180 q40,-40 80,0 V300 Z"/>
+    <rect x="870" y="100" width="48" height="200"/>
+    <path d="M926,300 V140 h20 v-20 h40 v20 h20 V300 Z"/>
+    <rect x="1014" y="200" width="70" height="100"/>
+    <path d="M1090,300 V76 l22,-14 h40 l22,14 V300 Z"/>
+    <rect x="1128" y="24" width="4" height="40"/>
+    <rect x="1182" y="170" width="46" height="130"/>
+    <path d="M1234,300 V130 h16 v-14 h16 v-14 h20 v14 h16 v14 h16 V300 Z"/>
+    <rect x="1326" y="190" width="64" height="110"/>
+    <rect x="1396" y="150" width="40" height="150"/>
+    <!-- crane -->
+    <rect x="1446" y="90" width="8" height="210"/>
+    <path d="M1380,90 h150 v8 h-150 Z"/>
+    <path d="M1450,90 l-60,0 l60,-24 Z"/>
+    <rect x="1470" y="210" width="60" height="90"/>
+    <rect x="1536" y="170" width="64" height="130"/>
+  </g>
+</svg>
