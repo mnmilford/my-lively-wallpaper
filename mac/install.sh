@@ -55,10 +55,18 @@ if ! curl -fs -o /dev/null "http://127.0.0.1:$PORT/api/now-playing"; then
 fi
 echo "Helper running at http://127.0.0.1:$PORT/"
 
+PLASH_PREFS="$HOME/Library/Containers/com.sindresorhus.Plash/Data/Library/Preferences/com.sindresorhus.Plash.plist"
 if open -Ra Plash 2>/dev/null; then
-  enc=$(osascript -l JavaScript -e "encodeURIComponent('$URL')")
-  open "plash:add?url=$enc&title=SIGNAL%2F%2FWALL"
-  echo "Added to Plash."
+  if [ -f "$PLASH_PREFS" ] && plutil -p "$PLASH_PREFS" 2>/dev/null | grep -q "127.0.0.1:$PORT"; then
+    # already there (maybe with your own options in its address): leave it alone
+    echo "Already in Plash (your settings there are unchanged)."
+  else
+    # Plash ignores add requests while its first-launch screen is up, so make sure it's running first
+    pgrep -xq Plash || { open -a Plash; sleep 3; }
+    enc=$(osascript -l JavaScript -e "encodeURIComponent('$URL')")
+    open "plash:add?url=$enc&title=SIGNAL%2F%2FWALL"
+    echo "Added to Plash. If it doesn't appear, add this website in Plash yourself: $URL"
+  fi
 else
   echo "Plash isn't installed. Get it free from the Mac App Store, then add this website in Plash:"
   echo "  $URL"

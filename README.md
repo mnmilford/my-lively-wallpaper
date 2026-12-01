@@ -42,7 +42,7 @@ In Lively, right-click the SIGNAL//WALL tile and choose **Customise**:
 | Scene | Auto-rotate or pick one, how often to rotate, motion intensity, show or hide the on-wallpaper scene buttons |
 | Colour | Fade speed, or override the main accent colour |
 | Now playing | Source: Auto, Windows media, Demo (no music needed) or Off |
-| HUD | Clock (24h and seconds), now-playing card, system stats, status line, taskbar margin |
+| HUD | Size, clock (24h and seconds), now-playing card, system stats, status line, taskbar margin |
 | Audio visualizer | Style (mirrored bars, spectrum with peak caps, smooth wave, halo behind the album art), sensitivity, auto gain, smoothing, bar count, height, opacity |
 | Performance | Frame-rate cap (30fps by default) and render resolution |
 
@@ -76,9 +76,21 @@ Download the latest zip again, drag it into Lively, then right-click the old til
 
 How it works: the helper serves the wallpaper at `http://127.0.0.1:8787/` (only this Mac can reach it) and answers "what's playing?" by asking the Spotify and Music apps directly. It never opens them and needs no account.
 
-- **Switch scenes:** turn on **Browsing Mode** in Plash's menu bar menu, click a SCENE button, then turn it off again.
-- **Options** go in the URL. In Plash, edit the website and add parameters such as `?bottomInset=80&scene=vice&vizStyle=wave` (see *Preview without Lively* below for more). `bottomInset` keeps the HUD clear of the Dock.
-- **Not on the Mac:** the audio visualizer shows a gentle idle wave instead of reacting to sound, system stats are hidden, and music playing in a web browser isn't picked up.
+- **Switch scenes:** turn on **Browsing Mode** in Plash's menu bar menu, then click the SCENE buttons. You can leave it on.
+- **Options** go in the wallpaper's address. In Plash, edit the website and add parameters, for example `?hudScale=1.2&scene=vice`:
+
+  | Parameter | What it does |
+  |---|---|
+  | `hudScale=1.2` | HUD size (0.5–2.5). If the cards would run into the Dock, they shrink to fit. |
+  | `bottomInset=80` | Space kept clear at the bottom for the Dock, in pixels. Leave it out if your Dock is hidden. |
+  | `scene=vice` | `auto`, `rain`, `arena`, `vice` or `circuit` |
+  | `batterySaver=0` | Don't lower the frame rate on battery |
+  | `visualizer=1` | Show the visualizer anyway (on the Mac it only has an idle wave for now) |
+
+  More are listed under *Preview without Lively* below.
+- **System card:** CPU, GPU, memory, network and battery. On a laptop screen it sits in the bottom-left corner.
+- **Battery saver:** on battery the wallpaper drops to 20fps, and to 15fps in Low Power Mode.
+- **Not on the Mac (yet):** the audio visualizer is hidden because there's no audio feed, and music playing in a web browser isn't picked up.
 - **Covers stay grey or the status line says `NOT ALLOWED`:** open **System Settings > Privacy & Security > Automation** and turn on Spotify / Music under **signalwall-helper**.
 - **Update:** run the same Terminal line again. **Uninstall:** `bash ~/Library/Application\ Support/SIGNAL-WALL/uninstall.sh`, then delete the website in Plash.
 
@@ -94,7 +106,7 @@ How it works: the helper serves the wallpaper at `http://127.0.0.1:8787/` (only 
 - **Track info:** Lively's `--system-nowplaying` hook calls `livelyCurrentTrack(json)` with the title, artist and album art (base64) from Windows' media session. Nothing talks to Spotify directly, and nothing needs a server.
 - **Audio:** `--audio` calls `livelyAudioListener(array)` with 128 FFT values. These are normalised by auto gain, then drawn by the visualizer.
 - **System stats:** `--system-information` calls `livelySystemInformation(json)`.
-- **Mac:** `mac/helper/main.swift` is a dependency-free Swift server on `127.0.0.1:8787`. It serves `wallpaper/`, and `GET /api/now-playing` returns the Spotify / Music track (read through each app's AppleScript dictionary) with the cover at a same-origin `/api/art` URL, so the colour engine can read its pixels. The page's `mac` source polls it every 2s; `source=auto` picks it when the page is served by the helper.
+- **Mac:** `mac/helper/main.swift` is a dependency-free Swift server on `127.0.0.1:8787`. It serves `wallpaper/`, and `GET /api/now-playing` returns the Spotify / Music track (read through each app's AppleScript dictionary) with the cover at a same-origin `/api/art` URL, so the colour engine can read its pixels. The page's `mac` source polls it every 2s; `source=auto` picks it when the page is served by the helper. `GET /api/system` (`mac/helper/system.swift`) adds CPU, GPU, memory, network, battery and Low Power Mode, which `js/mac.js` feeds into the system card and the battery saver.
 - **Settings:** `LivelyProperties.json` builds the Customise panel, and changes arrive through `livelyPropertyListener(name, value)`.
 - **Colour engine** (`js/color.js`):
   - The cover is downscaled to 48×48 and grouped into 8 colour clusters (k-means).
@@ -118,10 +130,12 @@ wallpaper/                  <- this folder IS the Lively package (zipped by the 
   js/scenes.js              rain, arena, vice, circuit
   js/hud.js                 clock, now-playing card, stats, visualizer
   js/main.js                render loop, palette easing, scene switching, Lively hooks
+  js/mac.js                 Mac helper extras: system stats, battery saver
   assets/*.svg              original silhouettes (palm, car, skyline, ball, emblem)
   thumbnail.jpg             Lively library thumbnail
   LivelyInfo.json, LivelyProperties.json
 mac/helper/main.swift       Mac helper: local server + Spotify / Music reader (Info.plist is embedded in it)
+mac/helper/system.swift     Mac helper: system stats and power state
 mac/build.sh                builds dist/SIGNAL-WALL-mac.zip (universal helper + wallpaper + install scripts)
 mac/install.sh, uninstall.sh, get.sh, README.txt   what Mac users run
 tools/package-lively.ps1    builds dist/SIGNAL-WALL.zip locally

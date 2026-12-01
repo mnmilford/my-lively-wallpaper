@@ -15,8 +15,9 @@
   --font-ui: "Rajdhani", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
 
-  /* Root scale: ~21.6px at 3440x1440, floors at 12px on a 1204x753 (MacBook Neo, default scaling) viewport */
-  font-size: clamp(12px, calc(0.9vh + 0.25vw), 24px);
+  /* Root scale: ~21.6px at 3440x1440, floors at 15px on laptop-sized viewports (you sit closer to those).
+     --hud-scale is the hudScale setting, reduced by js/hud.js if the right-hand column wouldn't fit. */
+  font-size: calc(clamp(15px, calc(0.9vh + 0.25vw), 24px) * var(--hud-scale, 1));
 
   --gutter-x: clamp(16px, 3.2vw, 140px);
   --gutter-top: clamp(28px, 6vh, 110px);
@@ -85,7 +86,7 @@ html, body {
 }
 .card-head {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .22em;
+  font-family: var(--font-mono); font-size: max(.62rem, 10px); letter-spacing: .22em;
   color: rgb(var(--ink) / .55);
   margin-bottom: .9rem;
 }
@@ -112,7 +113,7 @@ html, body {
 }
 .clock .tagline {
   margin-top: .45rem; display: inline-flex; align-items: center; gap: .55rem;
-  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .3em; color: rgb(var(--a1) / .85);
+  font-family: var(--font-mono); font-size: max(.62rem, 10px); letter-spacing: .3em; color: rgb(var(--a1) / .85);
 }
 .clock .dot { width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--a1)); box-shadow: 0 0 .6rem rgb(var(--a1) / .7); }
 
@@ -174,7 +175,7 @@ html, body {
 }
 /* no duration (Lively/Windows media): hide the bar rather than animate an endless indeterminate one */
 .np.no-dur .progress, .np.no-dur .times { display: none; }
-.times { display: flex; justify-content: space-between; margin-top: .35rem; font-family: var(--font-mono); font-size: .6rem; color: rgb(var(--ink) / .5); min-height: .8rem; }
+.times { display: flex; justify-content: space-between; margin-top: .4rem; font-family: var(--font-mono); font-size: max(.74rem, 11px); color: rgb(var(--ink) / .6); min-height: 1rem; }
 
 .swatches { display: flex; gap: .35rem; margin-top: .8rem; }
 .swatches i { flex: 1; height: .45rem; border-radius: 2px; opacity: .9; }
@@ -188,7 +189,7 @@ html, body {
 .scene-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; }
 .scene-btns button {
   pointer-events: auto; cursor: pointer;
-  font: 600 .58rem/1 var(--font-mono); letter-spacing: .12em;
+  font: 600 max(.58rem, 9.5px)/1 var(--font-mono); letter-spacing: .12em;
   color: rgb(var(--ink) / .6);
   background: rgb(var(--ink) / .05);
   border: 1px solid rgb(var(--ink) / .12);
@@ -204,7 +205,7 @@ html, body {
   box-shadow: 0 0 .8rem rgb(var(--a1) / .25) inset;
 }
 .scene-btns button:focus-visible { outline: 1px solid rgb(var(--a1t)); outline-offset: 2px; }
-.stat { display: grid; grid-template-columns: 2.6rem 1fr 3.2rem; align-items: center; gap: .6rem; margin: .35rem 0; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; }
+.stat { display: grid; grid-template-columns: 2.6rem 1fr 3.2rem; align-items: center; gap: .6rem; margin: .35rem 0; font-family: var(--font-mono); font-size: max(.66rem, 10px); letter-spacing: .12em; }
 .stat span { color: rgb(var(--ink) / .6); }
 .stat b { text-align: right; font-weight: 600; color: rgb(var(--ink)); }
 .meter { height: .38rem; background: rgb(var(--ink) / .1); border-radius: 2px; overflow: hidden; }
@@ -237,9 +238,11 @@ html, body {
   .rail { width: clamp(230px, 17rem, 520px); top: calc(var(--gutter-top) + 10rem); }
   #viz { width: 44vw; height: calc(8vh * var(--viz-h, 1)); left: 40%; }
 }
-/* very short viewports (e.g. 16:10 laptops): drop stats so the column fits; scene buttons stay */
+/* very short viewports (e.g. 16:10 laptops): no room for stats in the right-hand column, so they move to
+   the bottom-left corner (above the status line when it's on) */
 @media (max-height: 820px) {
-  .stats { display: none; }
+  .rail > .stats.card { position: fixed; left: var(--gutter-x); bottom: calc(var(--taskbar) + 1.2rem); width: clamp(230px, 16rem, 420px); }
+  #hud.has-status .rail > .stats.card { bottom: calc(var(--taskbar) + 3.6rem); }
   .np .album { display: none; }
   .rail { --rail-gap: .9rem; }
 }
