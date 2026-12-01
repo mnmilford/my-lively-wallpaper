@@ -177,8 +177,10 @@
   const SOURCE_ITEMS = ['auto', 'lively', 'demo', 'off'];
   const VIZ_ITEMS = ['mirror', 'spectrum', 'wave', 'ring'];
   let accentOn = false, accentVal = '#00e5ff';
-  window.livelyPropertyListener = function (name, val) {
-    SW.isLively = true;
+  // Settings arrive in Lively's format (dropdown index, slider number, checkbox bool, colour string), from
+  // Lively's Customise panel or, on the Mac, from the helper's settings page (js/mac.js).
+  window.livelyPropertyListener = function (name, val) { SW.isLively = true; SW.applyProperty(name, val); };
+  SW.applyProperty = function (name, val) {
     switch (name) {
       case 'scene': {
         const v = SCENE_ITEMS[val] || 'auto';
@@ -190,7 +192,7 @@
       case 'vizStyle': SW.set('vizStyle', VIZ_ITEMS[val] || 'mirror'); break;
       case 'quality': case 'hudScale': case 'intensity': case 'vizSensitivity': case 'vizSmoothing': case 'vizHeight': case 'vizOpacity': SW.set(name, val / 100); break;
       case 'vizBars': SW.set(name, +val); break;
-      case 'fps': case 'autoMinutes': case 'colorSpeed': case 'bottomInset': SW.set(name, +val); break;
+      case 'fps': case 'autoMinutes': case 'colorSpeed': case 'bottomInset': case 'batteryFps': SW.set(name, +val); break;
       case 'useAccent': accentOn = !!val; SW.set('accentOverride', accentOn ? accentVal : ''); break;
       case 'accent': accentVal = val; if (accentOn) SW.set('accentOverride', val); break;
       default: if (name in SW.DEFAULTS && typeof SW.DEFAULTS[name] === 'boolean') SW.set(name, !!val);

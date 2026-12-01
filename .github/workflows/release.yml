@@ -31,7 +31,7 @@ jobs:
           cat wallpaper/LivelyInfo.json
 
       - name: Build Lively package
-        run: cd wallpaper && zip -r -X ../SIGNAL-WALL.zip . -x '*.DS_Store'
+        run: cd wallpaper && zip -r -X ../SIGNAL-WALL.zip . -x '*.DS_Store' 'settings.html' 'js/settings.js'   # the settings page is Mac-only
 
       - name: Build macOS package
         run: |

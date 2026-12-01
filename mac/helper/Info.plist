@@ -10,6 +10,8 @@
 	<string>SIGNAL//WALL helper</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>SIGNAL//WALL listens to what your Mac is playing so the wallpaper's visualiser can move with the music. The sound never leaves your Mac.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>SIGNAL//WALL reads the current song and album art from Spotify or Music so the wallpaper can match its colours.</string>
 </dict>
