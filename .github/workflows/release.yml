@@ -33,6 +33,12 @@ jobs:
       - name: Build Lively package
         run: cd wallpaper && zip -r -X ../SIGNAL-WALL.zip . -x '*.DS_Store' 'settings.html' 'js/settings.js'   # the settings page is Mac-only
 
+      - name: Import signing certificate
+        env:
+          MAC_SIGN_P12: ${{ secrets.MAC_SIGN_P12 }}
+          MAC_SIGN_PASSWORD: ${{ secrets.MAC_SIGN_PASSWORD }}
+        run: mac/ci-import-cert.sh
+
       - name: Build macOS package
         run: |
           mac/build.sh "${GITHUB_REF_NAME#v}"
