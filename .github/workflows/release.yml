@@ -1,8 +1,10 @@
-# Builds the Lively package and publishes it as a GitHub Release whenever a version tag is pushed:
+# Builds the Lively package and the macOS (Plash) package, and publishes both as a GitHub Release
+# whenever a version tag is pushed:
 #   git tag v1.0.0
 #   git push origin v1.0.0
-# The asset is always named SIGNAL-WALL.zip, so this link always points at the newest version:
+# The assets always have the same names, so these links always point at the newest version:
 #   https://github.com/mnmilford/my-lively-wallpaper/releases/latest/download/SIGNAL-WALL.zip
+#   https://github.com/mnmilford/my-lively-wallpaper/releases/latest/download/SIGNAL-WALL-mac.zip
 name: Release
 
 on:
@@ -14,7 +16,8 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    # macOS runner: the Mac helper is compiled with swiftc (zip, jq and gh are preinstalled too)
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -30,10 +33,15 @@ jobs:
       - name: Build Lively package
         run: cd wallpaper && zip -r -X ../SIGNAL-WALL.zip . -x '*.DS_Store'
 
+      - name: Build macOS package
+        run: |
+          mac/build.sh "${GITHUB_REF_NAME#v}"
+          mv dist/SIGNAL-WALL-mac.zip .
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" SIGNAL-WALL.zip \
+          gh release create "$GITHUB_REF_NAME" SIGNAL-WALL.zip SIGNAL-WALL-mac.zip \
             --title "SIGNAL//WALL $GITHUB_REF_NAME" \
             --generate-notes
