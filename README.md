@@ -1,6 +1,6 @@
 # SIGNAL//WALL
 
-An animated desktop wallpaper for **[Lively Wallpaper](https://github.com/rocksdanister/lively)** on Windows. Its colours follow the album art of whatever you're playing, and it's designed to stay calm in the background rather than pull your attention.
+An animated desktop wallpaper for **[Lively Wallpaper](https://github.com/rocksdanister/lively)** on Windows, and **[Plash](https://github.com/sindresorhus/Plash)** on macOS. Its colours follow the album art of whatever you're playing, and it's designed to stay calm in the background rather than pull your attention.
 
 ![Vice Sunset scene](docs/scene-vice.png)
 
@@ -18,7 +18,7 @@ An animated desktop wallpaper for **[Lively Wallpaper](https://github.com/rocksd
 
 ---
 
-## Install (about 2 minutes)
+## Install on Windows (about 2 minutes)
 
 **You need:** Windows 10 or 11, and Lively Wallpaper (free). Get Lively from the [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) or its [GitHub page](https://github.com/rocksdanister/lively/releases).
 
@@ -62,6 +62,28 @@ Download the latest zip again, drag it into Lively, then right-click the old til
 
 ---
 
+## Install on Mac (Plash)
+
+**You need:** macOS 12 or later, [Plash](https://apps.apple.com/app/plash/id1494023538) (free), and Spotify or Apple Music.
+
+1. **Install Plash** from the Mac App Store.
+2. **Open Terminal** and paste this line, then press Return:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/mnmilford/my-lively-wallpaper/main/mac/get.sh | bash
+   ```
+   This downloads [**SIGNAL-WALL-mac.zip**](https://github.com/mnmilford/my-lively-wallpaper/releases/latest/download/SIGNAL-WALL-mac.zip), installs a small helper that starts at login, and adds the wallpaper to Plash. If you'd rather not paste a command: download the zip, unzip it, type `bash ` in Terminal, drag `install.sh` into the window and press Return.
+3. **Play something** in Spotify or Music. The first time, macOS asks whether **signalwall-helper** may control Spotify (or Music). Click **Allow**. That's how it reads the song and cover.
+
+How it works: the helper serves the wallpaper at `http://127.0.0.1:8787/` (only this Mac can reach it) and answers "what's playing?" by asking the Spotify and Music apps directly. It never opens them and needs no account.
+
+- **Switch scenes:** turn on **Browsing Mode** in Plash's menu bar menu, click a SCENE button, then turn it off again.
+- **Options** go in the URL. In Plash, edit the website and add parameters such as `?bottomInset=80&scene=vice&vizStyle=wave` (see *Preview without Lively* below for more). `bottomInset` keeps the HUD clear of the Dock.
+- **Not on the Mac:** the audio visualizer shows a gentle idle wave instead of reacting to sound, system stats are hidden, and music playing in a web browser isn't picked up.
+- **Covers stay grey or the status line says `NOT ALLOWED`:** open **System Settings > Privacy & Security > Automation** and turn on Spotify / Music under **signalwall-helper**.
+- **Update:** run the same Terminal line again. **Uninstall:** `bash ~/Library/Application\ Support/SIGNAL-WALL/uninstall.sh`, then delete the website in Plash.
+
+---
+
 ## For developers
 
 <details>
@@ -72,6 +94,7 @@ Download the latest zip again, drag it into Lively, then right-click the old til
 - **Track info:** Lively's `--system-nowplaying` hook calls `livelyCurrentTrack(json)` with the title, artist and album art (base64) from Windows' media session. Nothing talks to Spotify directly, and nothing needs a server.
 - **Audio:** `--audio` calls `livelyAudioListener(array)` with 128 FFT values. These are normalised by auto gain, then drawn by the visualizer.
 - **System stats:** `--system-information` calls `livelySystemInformation(json)`.
+- **Mac:** `mac/helper/main.swift` is a dependency-free Swift server on `127.0.0.1:8787`. It serves `wallpaper/`, and `GET /api/now-playing` returns the Spotify / Music track (read through each app's AppleScript dictionary) with the cover at a same-origin `/api/art` URL, so the colour engine can read its pixels. The page's `mac` source polls it every 2s; `source=auto` picks it when the page is served by the helper.
 - **Settings:** `LivelyProperties.json` builds the Customise panel, and changes arrive through `livelyPropertyListener(name, value)`.
 - **Colour engine** (`js/color.js`):
   - The cover is downscaled to 48×48 and grouped into 8 colour clusters (k-means).
@@ -98,8 +121,11 @@ wallpaper/                  <- this folder IS the Lively package (zipped by the 
   assets/*.svg              original silhouettes (palm, car, skyline, ball, emblem)
   thumbnail.jpg             Lively library thumbnail
   LivelyInfo.json, LivelyProperties.json
+mac/helper/main.swift       Mac helper: local server + Spotify / Music reader (Info.plist is embedded in it)
+mac/build.sh                builds dist/SIGNAL-WALL-mac.zip (universal helper + wallpaper + install scripts)
+mac/install.sh, uninstall.sh, get.sh, README.txt   what Mac users run
 tools/package-lively.ps1    builds dist/SIGNAL-WALL.zip locally
-.github/workflows/release.yml   builds + publishes the zip when a v* tag is pushed
+.github/workflows/release.yml   builds + publishes both zips when a v* tag is pushed
 docs/                       screenshots for this README
 ```
 
@@ -120,6 +146,12 @@ There are console helpers too:
 .\tools\package-lively.ps1          # -> dist\SIGNAL-WALL.zip, drag into Lively to test
 ```
 
+```bash
+mac/build.sh                        # -> dist/SIGNAL-WALL-mac.zip (needs Xcode or Command Line Tools)
+dist/mac/SIGNAL-WALL-mac/signalwall-helper --check      # print what's playing and exit
+dist/mac/SIGNAL-WALL-mac/signalwall-helper --root wallpaper   # serve this checkout at http://127.0.0.1:8787/
+```
+
 To publish a release that the Download link above picks up:
 
 ```powershell
@@ -127,7 +159,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-The workflow stamps the version into `LivelyInfo.json`, zips `wallpaper/` and attaches `SIGNAL-WALL.zip` to a new GitHub Release.
+The workflow stamps the version into `LivelyInfo.json` and the Mac helper, builds both packages and attaches `SIGNAL-WALL.zip` and `SIGNAL-WALL-mac.zip` to a new GitHub Release.
 
 </details>
 

@@ -6,9 +6,11 @@
    Sources
    - lively : Lively Wallpaper's built-in Windows media-session hook (livelyCurrentTrack). No Spotify API,
               no auth; works with the Spotify desktop app. Needs "--system-nowplaying" in LivelyInfo.json.
+   - mac    : the Mac helper (mac/helper), which serves this page on 127.0.0.1 and reads Spotify / Apple Music
+              through their AppleScript dictionaries. Polls /api/now-playing on the same origin. Used in Plash.
    - demo   : fake tracks with procedurally painted covers, to see the colour engine work with no music
               (this is what you get when opening index.html in a normal browser).
-   - auto   : lively if it fires (or if Lively is detected), else demo.
+   - auto   : lively if it fires (or if Lively is detected), else mac if the helper answers, else demo.
 
    Calm rules: a short gap (ad, pause, skip) doesn't count as "nothing playing" for 15 s, so the
    palette and scene don't bounce; resuming the same song is not a track change. */
@@ -21,7 +23,7 @@
   let currentKey = '';
   let mode = 'none';
   let gen = 0;                 // bumps on every mode change; stale async work checks it and bails
-  let demoTimer = 0, autoTimer = 0, nullTimer = 0;
+  let macTimer = 0, demoTimer = 0, autoTimer = 0, nullTimer = 0;
   let livelyPayload;           // last raw livelyCurrentTrack payload (undefined = never received)
 
   const keyOf = t => t ? [t.title, t.artist, t.album, (t.art || '').length].join('|') : '';
@@ -94,6 +96,50 @@
     if (mode === 'lively') applyLively(data);
   };
 
+  // ---------------- Mac helper ----------------
+  function fetchT(url, ms = 6000) {
+    const ac = new AbortController();
+    const to = setTimeout(() => ac.abort(), ms);
+    return fetch(url, { cache: 'no-store', signal: ac.signal }).finally(() => clearTimeout(to));
+  }
+  const canProbeMac = () => /^https?:$/.test(location.protocol) && !SW.isLively;
+
+  async function pollMac() {
+    clearTimeout(macTimer);
+    if (mode !== 'mac') return;
+    const myGen = gen;
+    let next = cfg.pollMs;
+    try {
+      const r = await fetchT('/api/now-playing');
+      if (myGen !== gen) return;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (myGen !== gen) return;
+      if (!j || !j.title) { update(null); next = Math.max(next, 3000); }
+      else {
+        update({
+          title: j.title, artist: j.artist || '', album: j.album || '', art: j.art || '',
+          isPlaying: !!j.isPlaying, progressMs: j.progressMs, durationMs: j.durationMs,
+          at: Date.now() - (j.ageMs || 0), source: j.source || 'Mac',
+        });
+        if (!j.isPlaying) next = Math.max(next, 3000);
+      }
+      SW.emit('status', j && j.error ? 'helper error: ' + j.error : '');
+    } catch (e) {
+      if (myGen !== gen) return;
+      SW.emit('status', 'helper error: ' + (e.name === 'AbortError' ? 'timeout' : e.message));
+      next = 10000;
+    }
+    macTimer = setTimeout(pollMac, document.hidden ? next * 4 : next);
+  }
+
+  async function probeMac() {
+    try {
+      const r = await fetchT('/api/now-playing', 3000);
+      return r.ok && (r.headers.get('content-type') || '').includes('json');
+    } catch (e) { return false; }
+  }
+
   // ---------------- Demo ----------------
   // Fictional tracks; covers are painted on a canvas so they never taint pixel reads.
   const DEMO = [
@@ -162,13 +208,14 @@
   }
 
   // ---------------- mode control ----------------
-  function clearTimers() { clearTimeout(demoTimer); clearTimeout(autoTimer); }
+  function clearTimers() { clearTimeout(macTimer); clearTimeout(demoTimer); clearTimeout(autoTimer); }
   function setMode(m) {
     if (mode === m) return;
     mode = m; gen++;
     clearTimers();
     SW.emit('source', m);
-    if (m === 'demo') demoNext();
+    if (m === 'mac') pollMac();
+    else if (m === 'demo') demoNext();
     else if (m === 'lively') { if (livelyPayload !== undefined) applyLively(livelyPayload); }
     else if (m === 'none') update(null);
   }
@@ -180,13 +227,19 @@
     if (s === 'off') return setMode('none');
     if (s === 'demo') return setMode('demo');
     if (s === 'lively') return setMode('lively');
-    // auto: give Lively a moment to call livelyCurrentTrack; outside Lively, fall back to the demo
+    if (s === 'mac') return setMode('mac');
+    // auto: in Lively, give it a moment to call livelyCurrentTrack. Served by the Mac helper, use that
+    // straight away. Otherwise fall back to the demo.
     mode = 'auto-wait'; gen++;
     const myGen = gen;
-    autoTimer = setTimeout(() => {
+    const decide = async () => {
       if (myGen !== gen) return;
-      setMode(SW.isLively ? 'lively' : 'demo');
-    }, 2500);
+      const mac = canProbeMac() && await probeMac();
+      if (myGen !== gen) return;
+      setMode(mac && !SW.isLively ? 'mac' : (SW.isLively ? 'lively' : 'demo'));
+    };
+    if (canProbeMac()) probeMac().then(ok => { if (ok) decide(); else autoTimer = setTimeout(decide, 2500); });
+    else autoTimer = setTimeout(decide, 2500);
   }
 
   SW.on('config', ({ key }) => {

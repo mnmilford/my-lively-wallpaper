@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Embedded into the helper binary (__TEXT,__info_plist) by build.sh. macOS shows
+     NSAppleEventsUsageDescription in the one-time "control Spotify / Music" permission prompt. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.mnmilford.signalwall.helper</string>
+	<key>CFBundleName</key>
+	<string>SIGNAL//WALL helper</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>SIGNAL//WALL reads the current song and album art from Spotify or Music so the wallpaper can match its colours.</string>
+</dict>
+</plist>

@@ -2,7 +2,8 @@
    Config sources, lowest to highest priority:
      1. DEFAULTS below
      2. URL query params   (e.g. index.html?scene=vice&fps=30&source=demo) — handy when previewing in a browser
-     3. Lively properties  (livelyPropertyListener, see LivelyProperties.json) — Windows / Lively */
+     3. Lively properties  (livelyPropertyListener, see LivelyProperties.json) — Windows / Lively
+   On macOS (Plash) the Mac helper serves the page and URL params are the only settings. */
 (function () {
   'use strict';
 
@@ -13,7 +14,8 @@
     autoMinutes: 30,      // auto mode: N = rotate scene after N minutes, at the next track boundary; 0 = on every track change
     fps: 30,              // frame cap (wallpapers don't need 144fps)
     quality: 1,           // canvas resolution multiplier (0.5–1.5). Lower = cheaper on ultrawide
-    source: 'auto',       // auto | lively | demo | off
+    source: 'auto',       // auto | lively | mac | demo | off
+    pollMs: 2000,         // mac: how often to ask the helper what's playing
     demoSeconds: 14,      // demo track length
     hud: true,
     clock: true,
