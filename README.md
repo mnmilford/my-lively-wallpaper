@@ -126,7 +126,7 @@ More are listed under *Preview without Lively* in the developer notes.
 
 ### Updating and uninstalling
 
-- **Update:** run the same Terminal line again. Your settings and your Plash entry are kept. After an update, macOS may need you to allow system audio recording again (see Troubleshooting).
+- **Update:** run the same Terminal line again. Your settings, your Plash entry and the permissions you allowed are kept. (Updating from v1.3.0 or earlier asks for the audio permission one last time.)
 - **Uninstall:**
   ```bash
   bash ~/Library/Application\ Support/SIGNAL-WALL/uninstall.sh
@@ -140,7 +140,7 @@ The helper only listens on `127.0.0.1`, so nothing outside your Mac can reach it
 ### Troubleshooting
 
 - **The card says "Nothing playing" or covers stay grey.** Open **System Settings > Privacy & Security > Automation** and turn on Spotify / Music under **signalwall-helper**. The now-playing card only reads Spotify and Apple Music, not music in a web browser.
-- **The visualizer doesn't move.** Open **System Settings > Privacy & Security > Screen & System Audio Recording** and allow **signalwall-helper** under **System Audio Recording Only**. If it's already on, turn it off and on again: macOS sometimes forgets this after an update. The settings page's **Audio** status should then read `LIVE` while music plays. Needs macOS 14.2 or later.
+- **The visualizer doesn't move.** Open **System Settings > Privacy & Security > Screen & System Audio Recording** and allow **signalwall-helper** under **System Audio Recording Only**. If it's already on, turn it off and on again. That's needed once when updating from v1.3.0 or earlier, which were signed differently. The settings page's **Audio** status should then read `LIVE` while music plays. Needs macOS 14.2 or later.
 - **The gear or scene buttons don't respond.** Turn on **Browsing Mode** in Plash's menu.
 - **The cards are too small or too big.** Change **HUD size** on the settings page.
 - **The wallpaper is blank or says it can't connect.** The helper isn't running. Run the install line again. Its log is at `~/Library/Logs/SIGNAL-WALL.log`.
@@ -228,6 +228,8 @@ git push origin v1.0.0
 ```
 
 The workflow stamps the version into `LivelyInfo.json` and the Mac helper, builds both packages and attaches `SIGNAL-WALL.zip` and `SIGNAL-WALL-mac.zip` to a new GitHub Release.
+
+**Mac signing:** release and pull-request builds sign the helper with the project's self-signed certificate, "SIGNAL-WALL Code Signing" (repo secrets `MAC_SIGN_P12` and `MAC_SIGN_PASSWORD`, imported by `mac/ci-import-cert.sh`). Every build then has the same code identity, so macOS keeps the permissions people allowed across updates. Keep that certificate: signing with a different one makes everyone allow audio again. Local `mac/build.sh` runs without it are ad-hoc signed, which works but doesn't keep permissions between builds. Pull requests that touch `mac/` or `wallpaper/` get a signed `SIGNAL-WALL-mac` artifact from the *Mac build* workflow.
 
 </details>
 
