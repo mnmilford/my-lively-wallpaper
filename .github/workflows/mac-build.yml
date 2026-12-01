@@ -1,0 +1,37 @@
+# Builds the signed macOS package for every pull request that touches the Mac helper or the wallpaper,
+# so it's checked before release and can be installed for testing (download the SIGNAL-WALL-mac
+# artifact from the run, unzip, run install.sh).
+name: Mac build
+
+on:
+  pull_request:
+    paths: ['mac/**', 'wallpaper/**', '.github/workflows/mac-build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Import signing certificate
+        env:
+          MAC_SIGN_P12: ${{ secrets.MAC_SIGN_P12 }}
+          MAC_SIGN_PASSWORD: ${{ secrets.MAC_SIGN_PASSWORD }}
+        run: mac/ci-import-cert.sh
+
+      - name: Build macOS package
+        run: mac/build.sh "pr-${{ github.event.pull_request.number || github.run_number }}"
+
+      - name: Check the helper runs
+        run: |
+          dist/mac/SIGNAL-WALL-mac/signalwall-helper --version
+          lipo -archs dist/mac/SIGNAL-WALL-mac/signalwall-helper
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIGNAL-WALL-mac
+          path: dist/SIGNAL-WALL-mac.zip

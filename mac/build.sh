@@ -27,8 +27,19 @@ for arch in arm64 x86_64; do
     -o "$BUILD/helper-$arch" "$BUILD"/*.swift
 done
 lipo -create -output "$PKG/signalwall-helper" "$BUILD/helper-arm64" "$BUILD/helper-x86_64"
-# ad-hoc signature (Apple silicon won't run unsigned code); not notarised, see install.sh
-codesign --force --sign - --identifier com.mnmilford.signalwall.helper "$PKG/signalwall-helper"
+# Releases are signed with the project's certificate (CI: mac/ci-import-cert.sh sets SIGN_IDENTITY), so the
+# signature identity, and with it the permissions people granted, stays the same across updates.
+# Local builds without it are ad-hoc signed: they run fine, but macOS treats each build as a new app.
+# Not notarised either way, see install.sh.
+if [ -n "${SIGN_IDENTITY:-}" ]; then
+  codesign --force --sign "$SIGN_IDENTITY" ${SIGN_KEYCHAIN:+--keychain "$SIGN_KEYCHAIN"} \
+    --identifier com.mnmilford.signalwall.helper "$PKG/signalwall-helper"
+else
+  echo "No SIGN_IDENTITY: ad-hoc signing (permissions won't carry over to other builds)"
+  codesign --force --sign - --identifier com.mnmilford.signalwall.helper "$PKG/signalwall-helper"
+fi
+codesign --verify --strict "$PKG/signalwall-helper"
+codesign -d -r- "$PKG/signalwall-helper" 2>&1 | grep designated
 
 cp -R wallpaper "$PKG/wallpaper"
 # LivelyProperties.json stays: the settings page builds its controls from it
