@@ -1,10 +1,12 @@
 # SIGNAL//WALL
 
-An animated desktop wallpaper for **[Lively Wallpaper](https://github.com/rocksdanister/lively)** on Windows, and **[Plash](https://github.com/sindresorhus/Plash)** on macOS. Its colours follow the album art of whatever you're playing, and it's designed to stay calm in the background rather than pull your attention.
+An animated desktop wallpaper for **Windows** (with [Lively Wallpaper](https://github.com/rocksdanister/lively)) and **Mac** (with [Plash](https://github.com/sindresorhus/Plash)). Its colours follow the album art of whatever you're playing, and it's designed to stay calm in the background rather than pull your attention.
+
+**Install:** [Windows](#install-on-windows-about-2-minutes) · [Mac](#install-on-mac-plash)
 
 ![Vice Sunset scene](docs/scene-vice.png)
 
-- 🎨 **Colours follow your music.** Every new song re-themes the whole desktop from its album cover. It works with the Spotify app, web browsers and most media players, with no login or account needed.
+- 🎨 **Colours follow your music.** Every new song re-themes the whole desktop from its album cover, with no login or account needed.
 - 🌆 **Four scenes**, rotating automatically every 30 minutes or locked to your favourite. Switch scenes with the **SCENE buttons on the wallpaper** itself:
 
   | | |
@@ -12,9 +14,23 @@ An animated desktop wallpaper for **[Lively Wallpaper](https://github.com/rocksd
   | ![Arena](docs/scene-arena.png) **Arena**: a slow-motion neon car-soccer stadium | ![Glyph Rain](docs/scene-rain.png) **Glyph Rain**: drifting digital code rain |
   | ![Vice Sunset](docs/scene-vice.png) **Vice Sunset**: synthwave palms and skyline | ![Circuit](docs/scene-circuit.png) **Circuit**: data pulses on a circuit board |
 
-- 🔊 **Audio visualizer** with four styles and adjustable sensitivity.
-- 🕒 **Clock, now-playing card and system stats** (CPU, GPU, RAM, network).
-- 🖥️ **Built for ultrawide** (3440×1440) and scales down cleanly to 16:9 and laptop screens.
+- 🔊 **Audio visualizer** that moves with whatever's playing, with four styles and adjustable sensitivity.
+- 🕒 **Clock, now-playing card and system stats** (CPU, GPU, RAM, network, and battery on a Mac laptop).
+- 🖥️ **Built for ultrawide** (3440×1440) and scales down cleanly to 16:9 and laptop screens. The HUD size is adjustable.
+
+### Windows or Mac?
+
+The wallpaper is the same on both. What differs is the app that puts it on your desktop:
+
+| | Windows | Mac |
+|---|---|---|
+| Runs in | Lively Wallpaper (free) | Plash (free) plus a small SIGNAL//WALL helper |
+| Now playing | Spotify, browsers and most players (Windows media controls) | Spotify and Apple Music |
+| Audio visualizer | ✓ | ✓ (macOS 14.2 or later) |
+| System stats | CPU, GPU, RAM, network | CPU, GPU, RAM, network, battery |
+| Settings | Lively's **Customise** panel | The **gear** on the wallpaper opens a settings page |
+| Saves battery | Lively pauses behind fullscreen apps | Lower frame rate on battery and in Low Power Mode |
+| Install | Drag a zip into Lively | One line in Terminal |
 
 ---
 
@@ -64,36 +80,70 @@ Download the latest zip again, drag it into Lively, then right-click the old til
 
 ## Install on Mac (Plash)
 
-**You need:** macOS 12 or later, [Plash](https://apps.apple.com/app/plash/id1494023538) (free), and Spotify or Apple Music.
+**You need:** macOS 12 or later (14.2 or later for the audio visualizer), [Plash](https://apps.apple.com/app/plash/id1494023538) (free), and Spotify or Apple Music.
 
-1. **Install Plash** from the Mac App Store.
-2. **Open Terminal** and paste this line, then press Return:
+1. **Install Plash** from the Mac App Store and open it once.
+2. **Open Terminal** (in Applications > Utilities), paste this line and press Return:
    ```bash
    curl -fsSL https://raw.githubusercontent.com/mnmilford/my-lively-wallpaper/main/mac/get.sh | bash
    ```
-   This downloads [**SIGNAL-WALL-mac.zip**](https://github.com/mnmilford/my-lively-wallpaper/releases/latest/download/SIGNAL-WALL-mac.zip), installs a small helper that starts at login, and adds the wallpaper to Plash. If you'd rather not paste a command: download the zip, unzip it, type `bash ` in Terminal, drag `install.sh` into the window and press Return.
-3. **Play something** in Spotify or Music. The first time, macOS asks whether **signalwall-helper** may control Spotify (or Music). Click **Allow**. That's how it reads the song and cover.
+   It downloads [**SIGNAL-WALL-mac.zip**](https://github.com/mnmilford/my-lively-wallpaper/releases/latest/download/SIGNAL-WALL-mac.zip), installs the SIGNAL//WALL helper so it starts at login, and adds the wallpaper to Plash. No password or admin rights needed.
+3. **Play something** in Spotify or Music. macOS asks two questions the first time. Click **Allow** for both:
+   - whether **signalwall-helper** may control Spotify (or Music), so it can read the song and cover;
+   - whether it may record system audio, so the visualizer can move with the music.
+4. In Plash's menu bar menu, turn on **Browsing Mode** so the wallpaper's buttons respond to clicks. You can leave it on.
 
-How it works: the helper serves the wallpaper at `http://127.0.0.1:8787/` (only this Mac can reach it) and answers "what's playing?" by asking the Spotify and Music apps directly. It never opens them and needs no account.
+If you'd rather not paste a command: download the zip, unzip it, type `bash ` (with a space) in Terminal, drag `install.sh` from the folder into the window and press Return.
 
-- **Browsing Mode:** turn it on in Plash's menu bar menu so the wallpaper's buttons respond. You can leave it on.
-- **Settings:** click the **gear** next to the scene name under the clock. The settings page opens in your browser at `http://127.0.0.1:8787/settings.html`. It has the same options as Lively's Customise panel, plus a Mac section, and changes apply to the wallpaper within a couple of seconds.
-- **Audio visualizer:** it moves with whatever your Mac is playing (macOS 14.2 or later). The first time, macOS asks whether **signalwall-helper** may record system audio. Click **Allow**. The sound never leaves your Mac, and the helper only listens while the wallpaper is showing. If the bars don't move, check **System Settings > Privacy & Security > Screen & System Audio Recording > System Audio Recording Only**.
-- **Options in the address:** you can also set options in the wallpaper's address in Plash, for example `?hudScale=1.2&scene=vice`. Anything you change on the settings page wins.
+### Settings
 
-  | Parameter | What it does |
-  |---|---|
-  | `hudScale=1.2` | HUD size (0.5–2.5). If the cards would run into the Dock, they shrink to fit. |
-  | `bottomInset=80` | Space kept clear at the bottom for the Dock, in pixels. Leave it out if your Dock is hidden. |
-  | `scene=vice` | `auto`, `rain`, `arena`, `vice` or `circuit` |
-  | `batterySaver=0` | Don't lower the frame rate on battery |
+Click the **gear** next to the scene name under the clock. The settings page opens in your browser (at `http://127.0.0.1:8787/settings.html`, which you can also bookmark). It has the same options as Lively's Customise panel (see the table under *Customise* above), plus:
 
-  More are listed under *Preview without Lively* below.
-- **System card:** CPU, GPU, memory, network and battery. On a laptop screen it sits in the bottom-left corner.
-- **Battery saver:** on battery the wallpaper drops to 20fps, and to 15fps in Low Power Mode.
-- **Not on the Mac:** the now-playing card reads Spotify and Apple Music only, not music playing in a web browser (the visualizer still reacts to it).
-- **Covers stay grey or the status line says `NOT ALLOWED`:** open **System Settings > Privacy & Security > Automation** and turn on Spotify / Music under **signalwall-helper**.
-- **Update:** run the same Terminal line again. **Uninstall:** `bash ~/Library/Application\ Support/SIGNAL-WALL/uninstall.sh`, then delete the website in Plash.
+| Mac setting | What it does |
+|---|---|
+| Visualizer reacts to the Mac's sound | Turn off to stop the helper listening to system audio |
+| Battery saver | Drops to 20fps on battery, and 15fps in Low Power Mode |
+| Frame cap on battery | The battery frame rate (10–60fps) |
+
+Changes reach the wallpaper within a couple of seconds. A changed setting is marked with a dot, and **↺** puts it back to the default. Settings are kept when you update.
+
+### Switch scenes
+
+Click **AUTO**, **RAIN**, **ARENA**, **VICE** or **CIRCUIT** on the SCENE card (Browsing Mode needs to be on), or pick one on the settings page.
+
+### Options in the address (optional)
+
+You can also set options in the wallpaper's address in Plash (edit the website and add parameters), for example `http://127.0.0.1:8787/?hudScale=1.2&scene=vice`. Anything you change on the settings page wins over these.
+
+| Parameter | What it does |
+|---|---|
+| `hudScale=1.2` | HUD size (0.5–2.5). If the cards would run into the Dock, they shrink to fit. |
+| `bottomInset=80` | Space kept clear at the bottom for the Dock, in pixels. Leave it out if your Dock is hidden. |
+| `scene=vice` | `auto`, `rain`, `arena`, `vice` or `circuit` |
+| `batterySaver=0` | Don't lower the frame rate on battery |
+
+More are listed under *Preview without Lively* in the developer notes.
+
+### Updating and uninstalling
+
+- **Update:** run the same Terminal line again. Your settings and your Plash entry are kept. After an update, macOS may need you to allow system audio recording again (see Troubleshooting).
+- **Uninstall:**
+  ```bash
+  bash ~/Library/Application\ Support/SIGNAL-WALL/uninstall.sh
+  ```
+  Then delete the website in Plash.
+
+### Privacy
+
+The helper only listens on `127.0.0.1`, so nothing outside your Mac can reach it, and other websites can't change its settings. It reads the current song from the Spotify and Music apps (it never opens them) and turns system audio into 128 volume levels for the visualizer. No sound, song or setting leaves your Mac.
+
+### Troubleshooting
+
+- **The card says "Nothing playing" or covers stay grey.** Open **System Settings > Privacy & Security > Automation** and turn on Spotify / Music under **signalwall-helper**. The now-playing card only reads Spotify and Apple Music, not music in a web browser.
+- **The visualizer doesn't move.** Open **System Settings > Privacy & Security > Screen & System Audio Recording** and allow **signalwall-helper** under **System Audio Recording Only**. If it's already on, turn it off and on again: macOS sometimes forgets this after an update. The settings page's **Audio** status should then read `LIVE` while music plays. Needs macOS 14.2 or later.
+- **The gear or scene buttons don't respond.** Turn on **Browsing Mode** in Plash's menu.
+- **The cards are too small or too big.** Change **HUD size** on the settings page.
+- **The wallpaper is blank or says it can't connect.** The helper isn't running. Run the install line again. Its log is at `~/Library/Logs/SIGNAL-WALL.log`.
 
 ---
 
