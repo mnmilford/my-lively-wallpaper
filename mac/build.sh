@@ -31,7 +31,8 @@ lipo -create -output "$PKG/signalwall-helper" "$BUILD/helper-arm64" "$BUILD/help
 codesign --force --sign - --identifier com.mnmilford.signalwall.helper "$PKG/signalwall-helper"
 
 cp -R wallpaper "$PKG/wallpaper"
-rm -f "$PKG/wallpaper/LivelyInfo.json" "$PKG/wallpaper/LivelyProperties.json"
+# LivelyProperties.json stays: the settings page builds its controls from it
+rm -f "$PKG/wallpaper/LivelyInfo.json"
 find "$PKG" -name .DS_Store -delete
 cp mac/install.sh mac/uninstall.sh mac/README.txt "$PKG/"
 chmod +x "$PKG"/*.sh "$PKG/signalwall-helper"

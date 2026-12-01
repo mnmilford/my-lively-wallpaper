@@ -16,6 +16,7 @@
     quality: 1,           // canvas resolution multiplier (0.5–1.5). Lower = cheaper on ultrawide
     batterySaver: true,   // Mac: cap the frame rate while on battery (and lower still in Low Power Mode)
     batteryFps: 20,       // Mac: frame cap on battery
+    macAudio: true,       // Mac: drive the visualiser from the Mac's sound (helper's /api/audio)
     source: 'auto',       // auto | lively | mac | demo | off
     pollMs: 2000,         // mac: how often to ask the helper what's playing
     demoSeconds: 14,      // demo track length
@@ -70,5 +71,6 @@
     emit('config', { key: k, value: v });
   }
 
-  window.SW = { cfg, DEFAULTS, SCENES, urlKeys, on, emit, set, isLively: false };
+  // base: defaults + URL params, what a setting returns to when it's reset on the Mac settings page
+  window.SW = { cfg, base: Object.assign({}, cfg), DEFAULTS, SCENES, urlKeys, on, emit, set, isLively: false };
 })();

@@ -16,6 +16,12 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 
 $zip = Join-Path $dist 'SIGNAL-WALL.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $src '*') -DestinationPath $zip
+# the settings page is Mac-only (Lively has its own Customise panel)
+$stage = Join-Path $dist 'lively-stage'
+if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+Copy-Item $src $stage -Recurse
+Remove-Item (Join-Path $stage 'settings.html'), (Join-Path $stage 'js/settings.js') -ErrorAction SilentlyContinue
+Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
+Remove-Item $stage -Recurse -Force
 Write-Host "Built $zip"
 Write-Host "Install: drag it onto the Lively Wallpaper window (or + Add Wallpaper > Browse)."

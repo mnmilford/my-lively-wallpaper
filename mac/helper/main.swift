@@ -5,13 +5,17 @@
 //   GET /api/now-playing    -> what Spotify or Apple Music is playing, as JSON
 //   GET /api/art?k=<key>    -> that track's cover art (same origin, so the colour engine can read its pixels)
 //   GET /api/system         -> CPU / GPU / memory / network, battery and Low Power Mode (system.swift)
+//   GET /api/audio          -> system audio as 128 spectrum levels, ~30/s, as Server-Sent Events (audio.swift)
+//   GET/POST /api/settings  -> settings saved by the settings page (settings.swift)
+//   POST /api/open-settings -> opens the settings page in the default browser (the wallpaper's gear button)
+//   GET /api/status         -> helper version, audio state and now playing, for the settings page
 //
 // Track info comes from the Spotify and Music apps' own AppleScript dictionaries, so there's no login,
 // no Spotify developer app and no server to host. macOS asks once for permission to "control" each app.
 // It only ever talks to apps that are already running (it never launches them), and listens on
 // 127.0.0.1 only.
 //
-// Build: mac/build.sh   Usage: signalwall-helper [--root <wallpaper dir>] [--port 8787] [--check]
+// Build: mac/build.sh   Usage: signalwall-helper [--root <wallpaper dir>] [--port 8787] [--settings <file>] [--check]
 
 import AppKit
 import Foundation
@@ -26,6 +30,8 @@ var port: UInt16 = 8787
 var root = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
     .deletingLastPathComponent().appendingPathComponent("wallpaper")
 var checkOnly = false
+var settingsFile = FileManager.default.homeDirectoryForCurrentUser
+    .appendingPathComponent("Library/Application Support/SIGNAL-WALL/settings.json")
 do {
     var args = CommandLine.arguments.dropFirst().makeIterator()
     while let a = args.next() {
@@ -33,9 +39,10 @@ do {
         case "--port": if let v = args.next(), let p = UInt16(v) { port = p }
         case "--root": if let v = args.next() { root = URL(fileURLWithPath: v) }
         case "--check": checkOnly = true
+        case "--settings": if let v = args.next() { settingsFile = URL(fileURLWithPath: v) }
         case "--version": print(version); exit(0)
         default:
-            print("usage: signalwall-helper [--root <wallpaper dir>] [--port 8787] [--check] [--version]")
+            print("usage: signalwall-helper [--root <wallpaper dir>] [--port 8787] [--settings <file>] [--check] [--version]")
             exit(a == "--help" || a == "-h" ? 0 : 2)
         }
     }
@@ -214,6 +221,9 @@ func hash(_ s: String) -> String {   // FNV-1a, just to give each cover a stable
 
 let np = NowPlaying()
 let system = SystemStats()
+let settings = Settings(file: settingsFile)
+let audio = AudioFeed()
+watchDefaultOutput { audio.restart() }   // follow headphones / speaker switches
 
 if checkOnly {
     np.refresh()
@@ -230,59 +240,111 @@ let mimeTypes = ["html": "text/html; charset=utf-8", "js": "text/javascript; cha
                  "json": "application/json", "svg": "image/svg+xml", "png": "image/png", "jpg": "image/jpeg",
                  "jpeg": "image/jpeg", "webp": "image/webp", "ico": "image/x-icon", "woff2": "font/woff2"]
 
+struct Request {
+    let method: String, path: String, query: [URLQueryItem], headers: [String: String], body: Data
+    func header(_ name: String) -> String { headers[name.lowercased()] ?? "" }
+}
+
 func respond(_ c: NWConnection, _ status: Int, _ type: String, _ body: Data, head: Bool = false) {
-    let reason = [200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed"][status] ?? "OK"
+    let reason = [200: "OK", 400: "Bad Request", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed",
+                  413: "Payload Too Large"][status] ?? "OK"
     var out = Data(("HTTP/1.1 \(status) \(reason)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\n"
         + "Cache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n").utf8)
     if !head { out.append(body) }
     c.send(content: out, completion: .contentProcessed { _ in c.cancel() })
 }
+func respondJSON(_ c: NWConnection, _ o: [String: Any]) {
+    respond(c, 200, "application/json", (try? JSONSerialization.data(withJSONObject: o, options: [.sortedKeys])) ?? Data("{}".utf8))
+}
 
-func handle(_ c: NWConnection, _ request: Data) {
-    let lines = String(decoding: request, as: UTF8.self).components(separatedBy: "\r\n")
-    let parts = (lines.first ?? "").split(separator: " ")
-    guard parts.count >= 2 else { return respond(c, 400, "text/plain", Data("bad request".utf8)) }
-    let method = parts[0], target = String(parts[1])
-    guard method == "GET" || method == "HEAD" else { return respond(c, 405, "text/plain", Data()) }
-    let head = method == "HEAD"
+/// Requests that change something (save settings, open a window) must come from the wallpaper or settings
+/// page itself. A custom header can't be sent cross-site without a CORS preflight, which this server never
+/// approves, so other web pages can't trigger these; the Origin check is a second guard.
+func trusted(_ r: Request) -> Bool {
+    guard r.method == "POST", r.header("x-signalwall") == "1" else { return false }
+    let origin = r.header("origin")
+    return origin.isEmpty || ["http://127.0.0.1:\(port)", "http://localhost:\(port)"].contains(origin)
+}
 
-    // Only answer requests addressed to this machine by name: blocks DNS-rebinding tricks from web pages.
-    let host = lines.dropFirst().first { $0.lowercased().hasPrefix("host:") }?
-        .dropFirst(5).trimmingCharacters(in: .whitespaces).lowercased() ?? ""
-    let hostName = host.hasPrefix("[") ? String(host.prefix { $0 != "]" }) + "]" : String(host.split(separator: ":").first ?? "")
-    guard ["127.0.0.1", "localhost", "[::1]"].contains(hostName) else {
-        return respond(c, 403, "text/plain", Data("forbidden".utf8))
-    }
-
-    guard let comps = URLComponents(string: target) else { return respond(c, 400, "text/plain", Data()) }
-    let path = comps.percentEncodedPath.removingPercentEncoding ?? comps.path
-
-    switch path {
-    case "/api/now-playing":
+func handle(_ c: NWConnection, _ r: Request) {
+    let head = r.method == "HEAD"
+    switch (r.method, r.path) {
+    case ("GET", "/api/now-playing"), ("HEAD", "/api/now-playing"):
         np.refreshIfStale()
         respond(c, 200, "application/json", np.json, head: head)
-    case "/api/system":
-        respond(c, 200, "application/json", system.json, head: head)
-    case "/api/art":
-        let k = comps.queryItems?.first { $0.name == "k" }?.value ?? ""
+    case ("GET", "/api/system"):
+        respond(c, 200, "application/json", system.json)
+    case ("GET", "/api/art"), ("HEAD", "/api/art"):
+        let k = r.query.first { $0.name == "k" }?.value ?? ""
         if let a = np.artData(forHash: k) { respond(c, 200, a.type, a.data, head: head) }
         else { respond(c, 404, "text/plain", Data("no art".utf8), head: head) }
-    default:
-        var rel = path.hasSuffix("/") ? path + "index.html" : path
+    case ("GET", "/api/settings"):
+        respond(c, 200, "application/json", settings.json)
+    case ("POST", "/api/settings"):
+        guard trusted(r) else { return respond(c, 403, "text/plain", Data("forbidden".utf8)) }
+        if settings.apply(r.body) { respond(c, 200, "application/json", settings.json) }
+        else { respond(c, 400, "text/plain", Data("bad settings".utf8)) }
+    case ("POST", "/api/open-settings"):
+        guard trusted(r) else { return respond(c, 403, "text/plain", Data("forbidden".utf8)) }
+        NSWorkspace.shared.open(URL(string: "http://127.0.0.1:\(port)/settings.html")!)
+        respondJSON(c, ["ok": true])
+    case ("GET", "/api/status"):
+        np.refreshIfStale()
+        respondJSON(c, ["version": version, "audio": audio.status,
+                        "nowPlaying": (try? JSONSerialization.jsonObject(with: np.json)) ?? [:]])
+    case ("GET", "/api/audio"):
+        audio.subscribe(c)    // keeps the connection open as an event stream
+    case ("GET", _), ("HEAD", _):
+        var rel = r.path.hasSuffix("/") ? r.path + "index.html" : r.path
         rel.removeFirst()
         let file = root.appendingPathComponent(rel).standardizedFileURL
         guard file.path.hasPrefix(root.path + "/") else { return respond(c, 403, "text/plain", Data()) }
         guard let body = try? Data(contentsOf: file) else { return respond(c, 404, "text/plain", Data("not found".utf8), head: head) }
         respond(c, 200, mimeTypes[file.pathExtension.lowercased()] ?? "application/octet-stream", body, head: head)
+    default:
+        respond(c, 405, "text/plain", Data())
     }
+}
+
+/// Parses the request line and headers; returns nil (after answering) if the request is refused.
+func parse(_ c: NWConnection, _ headData: Data, body: Data) -> Request? {
+    let lines = String(decoding: headData, as: UTF8.self).components(separatedBy: "\r\n")
+    let parts = (lines.first ?? "").split(separator: " ")
+    guard parts.count >= 2, let comps = URLComponents(string: String(parts[1])) else {
+        respond(c, 400, "text/plain", Data("bad request".utf8)); return nil
+    }
+    var headers: [String: String] = [:]
+    for line in lines.dropFirst() {
+        guard let colon = line.firstIndex(of: ":") else { continue }
+        headers[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
+    }
+    // Only answer requests addressed to this machine by name: blocks DNS-rebinding tricks from web pages.
+    let host = (headers["host"] ?? "").lowercased()
+    let hostName = host.hasPrefix("[") ? String(host.prefix { $0 != "]" }) + "]" : String(host.split(separator: ":").first ?? "")
+    guard ["127.0.0.1", "localhost", "[::1]"].contains(hostName) else {
+        respond(c, 403, "text/plain", Data("forbidden".utf8)); return nil
+    }
+    let path = comps.percentEncodedPath.removingPercentEncoding ?? comps.path
+    return Request(method: String(parts[0]), path: path, query: comps.queryItems ?? [], headers: headers, body: body)
 }
 
 func receive(_ c: NWConnection, _ buffer: Data) {
     c.receive(minimumIncompleteLength: 1, maximumLength: 16384) { data, _, done, err in
         var b = buffer
         if let data { b.append(data) }
-        if let end = b.range(of: Data("\r\n\r\n".utf8)) { return handle(c, b[..<end.lowerBound]) }
-        if done || err != nil || b.count > 32768 { return c.cancel() }
+        if let end = b.range(of: Data("\r\n\r\n".utf8)) {
+            let headData = b[..<end.lowerBound]
+            let have = b[end.upperBound...]
+            let lengthLine = String(decoding: headData, as: UTF8.self).components(separatedBy: "\r\n")
+                .first { $0.lowercased().hasPrefix("content-length:") }
+            let length = Int(lengthLine?.dropFirst(15).trimmingCharacters(in: .whitespaces) ?? "") ?? 0
+            if length > 65536 { return respond(c, 413, "text/plain", Data()) }
+            if have.count >= length {
+                if let r = parse(c, Data(headData), body: Data(have.prefix(length))) { handle(c, r) }
+                return
+            }
+        }
+        if done || err != nil || b.count > 100_000 { return c.cancel() }
         receive(c, b)
     }
 }

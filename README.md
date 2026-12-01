@@ -76,8 +76,10 @@ Download the latest zip again, drag it into Lively, then right-click the old til
 
 How it works: the helper serves the wallpaper at `http://127.0.0.1:8787/` (only this Mac can reach it) and answers "what's playing?" by asking the Spotify and Music apps directly. It never opens them and needs no account.
 
-- **Switch scenes:** turn on **Browsing Mode** in Plash's menu bar menu, then click the SCENE buttons. You can leave it on.
-- **Options** go in the wallpaper's address. In Plash, edit the website and add parameters, for example `?hudScale=1.2&scene=vice`:
+- **Browsing Mode:** turn it on in Plash's menu bar menu so the wallpaper's buttons respond. You can leave it on.
+- **Settings:** click the **gear** next to the scene name under the clock. The settings page opens in your browser at `http://127.0.0.1:8787/settings.html`. It has the same options as Lively's Customise panel, plus a Mac section, and changes apply to the wallpaper within a couple of seconds.
+- **Audio visualizer:** it moves with whatever your Mac is playing (macOS 14.2 or later). The first time, macOS asks whether **signalwall-helper** may record system audio. Click **Allow**. The sound never leaves your Mac, and the helper only listens while the wallpaper is showing. If the bars don't move, check **System Settings > Privacy & Security > Screen & System Audio Recording > System Audio Recording Only**.
+- **Options in the address:** you can also set options in the wallpaper's address in Plash, for example `?hudScale=1.2&scene=vice`. Anything you change on the settings page wins.
 
   | Parameter | What it does |
   |---|---|
@@ -85,12 +87,11 @@ How it works: the helper serves the wallpaper at `http://127.0.0.1:8787/` (only 
   | `bottomInset=80` | Space kept clear at the bottom for the Dock, in pixels. Leave it out if your Dock is hidden. |
   | `scene=vice` | `auto`, `rain`, `arena`, `vice` or `circuit` |
   | `batterySaver=0` | Don't lower the frame rate on battery |
-  | `visualizer=1` | Show the visualizer anyway (on the Mac it only has an idle wave for now) |
 
   More are listed under *Preview without Lively* below.
 - **System card:** CPU, GPU, memory, network and battery. On a laptop screen it sits in the bottom-left corner.
 - **Battery saver:** on battery the wallpaper drops to 20fps, and to 15fps in Low Power Mode.
-- **Not on the Mac (yet):** the audio visualizer is hidden because there's no audio feed, and music playing in a web browser isn't picked up.
+- **Not on the Mac:** the now-playing card reads Spotify and Apple Music only, not music playing in a web browser (the visualizer still reacts to it).
 - **Covers stay grey or the status line says `NOT ALLOWED`:** open **System Settings > Privacy & Security > Automation** and turn on Spotify / Music under **signalwall-helper**.
 - **Update:** run the same Terminal line again. **Uninstall:** `bash ~/Library/Application\ Support/SIGNAL-WALL/uninstall.sh`, then delete the website in Plash.
 
@@ -106,7 +107,7 @@ How it works: the helper serves the wallpaper at `http://127.0.0.1:8787/` (only 
 - **Track info:** Lively's `--system-nowplaying` hook calls `livelyCurrentTrack(json)` with the title, artist and album art (base64) from Windows' media session. Nothing talks to Spotify directly, and nothing needs a server.
 - **Audio:** `--audio` calls `livelyAudioListener(array)` with 128 FFT values. These are normalised by auto gain, then drawn by the visualizer.
 - **System stats:** `--system-information` calls `livelySystemInformation(json)`.
-- **Mac:** `mac/helper/main.swift` is a dependency-free Swift server on `127.0.0.1:8787`. It serves `wallpaper/`, and `GET /api/now-playing` returns the Spotify / Music track (read through each app's AppleScript dictionary) with the cover at a same-origin `/api/art` URL, so the colour engine can read its pixels. The page's `mac` source polls it every 2s; `source=auto` picks it when the page is served by the helper. `GET /api/system` (`mac/helper/system.swift`) adds CPU, GPU, memory, network, battery and Low Power Mode, which `js/mac.js` feeds into the system card and the battery saver.
+- **Mac:** `mac/helper/main.swift` is a dependency-free Swift server on `127.0.0.1:8787`. It serves `wallpaper/`, and `GET /api/now-playing` returns the Spotify / Music track (read through each app's AppleScript dictionary) with the cover at a same-origin `/api/art` URL, so the colour engine can read its pixels. The page's `mac` source polls it every 2s; `source=auto` picks it when the page is served by the helper. `GET /api/system` (`mac/helper/system.swift`) adds CPU, GPU, memory, network, battery and Low Power Mode, which `js/mac.js` feeds into the system card and the battery saver. `GET /api/audio` (`audio.swift`) streams 128 spectrum levels from a Core Audio process tap as Server-Sent Events, and `js/mac.js` passes them to `livelyAudioListener` just like Lively's `--audio`. `settings.html` / `js/settings.js` build the settings page from `LivelyProperties.json`; the helper stores changes (`/api/settings`, `settings.swift`) and the wallpaper applies them through the same `SW.applyProperty` path as Lively. Requests that change something need an `X-SignalWall: 1` header, so other websites can't make them.
 - **Settings:** `LivelyProperties.json` builds the Customise panel, and changes arrive through `livelyPropertyListener(name, value)`.
 - **Colour engine** (`js/color.js`):
   - The cover is downscaled to 48×48 and grouped into 8 colour clusters (k-means).
@@ -130,12 +131,15 @@ wallpaper/                  <- this folder IS the Lively package (zipped by the 
   js/scenes.js              rain, arena, vice, circuit
   js/hud.js                 clock, now-playing card, stats, visualizer
   js/main.js                render loop, palette easing, scene switching, Lively hooks
-  js/mac.js                 Mac helper extras: system stats, battery saver
+  js/mac.js                 Mac helper extras: settings, gear, audio, system stats, battery saver
+  settings.html, js/settings.js   Mac settings page (left out of the Lively zip)
   assets/*.svg              original silhouettes (palm, car, skyline, ball, emblem)
   thumbnail.jpg             Lively library thumbnail
   LivelyInfo.json, LivelyProperties.json
 mac/helper/main.swift       Mac helper: local server + Spotify / Music reader (Info.plist is embedded in it)
 mac/helper/system.swift     Mac helper: system stats and power state
+mac/helper/audio.swift      Mac helper: system audio tap + FFT for the visualizer
+mac/helper/settings.swift   Mac helper: settings saved by the settings page
 mac/build.sh                builds dist/SIGNAL-WALL-mac.zip (universal helper + wallpaper + install scripts)
 mac/install.sh, uninstall.sh, get.sh, README.txt   what Mac users run
 tools/package-lively.ps1    builds dist/SIGNAL-WALL.zip locally

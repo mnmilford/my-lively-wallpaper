@@ -18,7 +18,8 @@ DOMAIN="gui/$(id -u)"
 
 echo "Installing SIGNAL//WALL to $DEST"
 launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
-rm -rf "$DEST"
+# replace the program files but keep settings.json (what you chose on the settings page)
+rm -rf "$DEST/signalwall-helper" "$DEST/wallpaper" "$DEST/uninstall.sh"
 mkdir -p "$DEST" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
 cp -R "$HERE/signalwall-helper" "$HERE/wallpaper" "$HERE/uninstall.sh" "$DEST/"
 # A browser-downloaded zip marks everything "quarantined"; the helper isn't notarised, so clear that flag.

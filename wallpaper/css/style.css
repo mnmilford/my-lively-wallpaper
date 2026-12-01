@@ -115,6 +115,18 @@ html, body {
   margin-top: .45rem; display: inline-flex; align-items: center; gap: .55rem;
   font-family: var(--font-mono); font-size: max(.62rem, 10px); letter-spacing: .3em; color: rgb(var(--a1) / .85);
 }
+/* Mac: opens the settings page (needs Plash's Browsing Mode to be clickable) */
+.gear {
+  pointer-events: auto; cursor: pointer;
+  display: inline-grid; place-items: center;
+  width: 1.5rem; height: 1.5rem; margin-left: .3rem;
+  background: none; border: 1px solid transparent; border-radius: 50%;
+  color: rgb(var(--a1) / .55);
+  transition: color .4s ease, border-color .4s ease, transform .6s ease;
+}
+.gear svg { width: .95rem; height: .95rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.gear:hover { color: rgb(var(--a1)); border-color: rgb(var(--a1) / .35); transform: rotate(45deg); }
+.gear:focus-visible { outline: 1px solid rgb(var(--a1t)); outline-offset: 2px; }
 .clock .dot { width: .45rem; height: .45rem; border-radius: 50%; background: rgb(var(--a1)); box-shadow: 0 0 .6rem rgb(var(--a1) / .7); }
 
 /* right column: now playing, system, scene — one stack, one gap */
