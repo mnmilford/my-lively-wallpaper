@@ -85,11 +85,16 @@
   let statsSeen = false;
   window.livelySystemInformation = function (data) {
     let o; try { o = JSON.parse(data); } catch (e) { return; }
-    if (!statsSeen) { statsSeen = true; applyVisibility(); }
+    if (!statsSeen) { statsSeen = true; applyVisibility(); queueFit(); }
     const pct = v => Math.max(0, Math.min(100, +v || 0));
     const set = (m, v, val) => { $(m).style.transform = `scaleX(${pct(val) / 100})`; setText($(v), pct(val).toFixed(0) + '%'); };
     set('mCpu', 'vCpu', o.CurrentCpu);
-    set('mGpu', 'vGpu', o.CurrentGpu3D);
+    $('gpuRow').hidden = o.CurrentGpu3D == null;
+    if (o.CurrentGpu3D != null) set('mGpu', 'vGpu', o.CurrentGpu3D);
+    // battery (Mac helper only; Lively doesn't send it). CHG while charging.
+    const hasBat = o.BatteryPercent != null;
+    if ($('batRow').hidden === hasBat) { $('batRow').hidden = !hasBat; queueFit(); }
+    if (hasBat) { set('mBat', 'vBat', o.BatteryPercent); setText($('batLabel'), o.BatteryCharging ? 'CHG' : 'BAT'); }
     if (o.TotalRam) set('mRam', 'vRam', (o.TotalRam - o.CurrentRamAvail) / o.TotalRam * 100);
     const mbps = b => (b * 8 / 1048576).toFixed(1);
     setText($('vNet'), `↓ ${mbps(o.CurrentNetDown || 0)}  ↑ ${mbps(o.CurrentNetUp || 0)} Mb/s`);
@@ -294,10 +299,45 @@
     document.documentElement.style.setProperty('--viz-h', String(cfg.vizHeight));
     el.stats.hidden = !(cfg.stats && statsSeen);
     el.status.hidden = !(cfg.status || /error/.test(lastStatus));
+    el.hud.classList.toggle('has-status', !el.status.hidden);
     sceneCard.hidden = !cfg.sceneButtons;
   }
+
+  // ---------- size ----------
+  // hudScale sets the size; if the right-hand column would then run into the taskbar / Dock, the scale is
+  // reduced until it fits. Everything in the HUD is in rem, so its height scales linearly with --hud-scale.
+  const rootStyle = document.documentElement.style;
+  let fitQueued = false;
+  function fitHud() {
+    fitQueued = false;
+    let s = Math.max(.5, Math.min(2.5, +cfg.hudScale || 1));
+    rootStyle.setProperty('--hud-scale', String(s));
+    if (cfg.hud) {
+      const rail = $('rail');
+      for (let i = 0; i < 4; i++) {
+        const top = el.clock.getBoundingClientRect().top, bottom = rail.getBoundingClientRect().bottom;
+        const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        const taskbar = cfg.bottomInset >= 0 ? cfg.bottomInset : Math.min(72, innerHeight * .052);
+        const limit = innerHeight - taskbar - rootPx;
+        if (bottom <= limit + 1 || bottom - top < 50) break;
+        s = Math.max(.5, s * (limit - top) / (bottom - top));
+        rootStyle.setProperty('--hud-scale', s.toFixed(3));
+      }
+    }
+    SW.hudScaleUsed = +s.toFixed(3);
+  }
+  function queueFit() { if (!fitQueued) { fitQueued = true; requestAnimationFrame(fitHud); } }
+  addEventListener('resize', queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+  SW.on('track', queueFit);
+
+  // The Mac has no audio feed (yet): there the visualiser would only show its idle wave, so it stays hidden
+  // unless audio arrives or ?visualizer=1 is in the URL.
+  const vizWanted = () => cfg.hud && cfg.visualizer &&
+    !(SW.np && SW.np.mode === 'mac' && !SW.urlKeys.has('visualizer') && SW.audioStatus() === 'NONE');
   SW.on('config', ({ key }) => {
     applyVisibility();
+    if (/^(hudScale|hud|clock|nowPlaying|sceneButtons|stats|bottomInset)$/.test(key)) queueFit();
     if (key === 'seconds' || key === 'clock24') tickClock();
     if (key === 'scene') syncSceneButtons();
   });
@@ -307,14 +347,15 @@
   function setStatus() {
     const src = SW.np ? SW.np.mode : '';
     const parts = [`SRC ${String(src).toUpperCase()}`, `SCENE ${(SW.currentSceneName || '').toUpperCase()}`, `AUDIO ${SW.audioStatus()}`];
+    if (SW.fpsCap) parts.push(`${SW.powerMode} ${SW.fpsCap}FPS`);
     if (/error/.test(lastStatus)) parts.push(lastStatus.toUpperCase());
     setText(el.statusLine, parts.join('  ·  '));
   }
 
   SW.hud = {
-    init() { applyVisibility(); tickClock(); setInterval(() => { tickProgress(); if (cfg.status) setStatus(); }, 1000); },
+    init() { applyVisibility(); fitHud(); tickClock(); setInterval(() => { tickProgress(); if (cfg.status) setStatus(); }, 1000); },
     frame(t, P, energy, dt) {
-      if (cfg.hud && cfg.visualizer) drawViz(t, P, dt || 1 / 30);
+      if (vizWanted()) drawViz(t, P, dt || 1 / 30);
       else { show(el.viz, false); show(ringCanvas, false); }
     },
     setScene(label) { setText(el.sceneLabel, label); setStatus(); syncSceneButtons(); },

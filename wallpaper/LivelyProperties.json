@@ -23,6 +23,8 @@
 
   "lblHud": { "type": "label", "value": "HUD" },
   "hud": { "type": "checkbox", "text": "Show HUD", "value": true },
+  "hudScale": { "type": "slider", "text": "HUD size (%)", "min": 60, "max": 200, "step": 5, "value": 100,
+    "help": "Makes the clock and cards bigger or smaller. If they would no longer fit, they shrink to fit." },
   "clock": { "type": "checkbox", "text": "Clock", "value": true },
   "clock24": { "type": "checkbox", "text": "24-hour clock", "value": true },
   "seconds": { "type": "checkbox", "text": "Seconds", "value": false },

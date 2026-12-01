@@ -56,8 +56,9 @@
     <section class="stats card" id="stats" hidden>
       <div class="card-head"><span class="label">SYSTEM</span><span class="src" id="cpuName"></span></div>
       <div class="stat"><span>CPU</span><div class="meter"><i id="mCpu"></i></div><b id="vCpu">--</b></div>
-      <div class="stat"><span>GPU</span><div class="meter"><i id="mGpu"></i></div><b id="vGpu">--</b></div>
+      <div class="stat" id="gpuRow"><span>GPU</span><div class="meter"><i id="mGpu"></i></div><b id="vGpu">--</b></div>
       <div class="stat"><span>RAM</span><div class="meter"><i id="mRam"></i></div><b id="vRam">--</b></div>
+      <div class="stat" id="batRow" hidden><span id="batLabel">BAT</span><div class="meter"><i id="mBat"></i></div><b id="vBat">--</b></div>
       <div class="stat"><span>NET</span><div class="net" id="vNet">--</div></div>
     </section>
 
@@ -88,6 +89,7 @@
   <script src="js/nowplaying.js"></script>
   <script src="js/scenes.js"></script>
   <script src="js/hud.js"></script>
+  <script src="js/mac.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

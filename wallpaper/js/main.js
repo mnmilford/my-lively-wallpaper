@@ -188,7 +188,7 @@
       }
       case 'source': SW.set('source', SOURCE_ITEMS[val] || 'auto'); break;
       case 'vizStyle': SW.set('vizStyle', VIZ_ITEMS[val] || 'mirror'); break;
-      case 'quality': case 'intensity': case 'vizSensitivity': case 'vizSmoothing': case 'vizHeight': case 'vizOpacity': SW.set(name, val / 100); break;
+      case 'quality': case 'hudScale': case 'intensity': case 'vizSensitivity': case 'vizSmoothing': case 'vizHeight': case 'vizOpacity': SW.set(name, val / 100); break;
       case 'vizBars': SW.set(name, +val); break;
       case 'fps': case 'autoMinutes': case 'colorSpeed': case 'bottomInset': SW.set(name, +val); break;
       case 'useAccent': accentOn = !!val; SW.set('accentOverride', accentOn ? accentVal : ''); break;
@@ -208,7 +208,8 @@
   function loop(now) {
     if (paused) { running = false; return; }
     requestAnimationFrame(loop);
-    const frameMs = 1000 / Math.max(5, Math.min(144, cfg.fps));
+    // SW.fpsCap: the Mac battery saver (js/mac.js); 0 = no extra cap
+    const frameMs = 1000 / Math.max(5, Math.min(144, cfg.fps, SW.fpsCap || 144));
     acc += now - last; last = now;
     if (acc < frameMs - 1) return;
     const dt = Math.min(.1, acc / 1000); acc = acc % frameMs;

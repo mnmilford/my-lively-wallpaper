@@ -14,10 +14,13 @@
     autoMinutes: 30,      // auto mode: N = rotate scene after N minutes, at the next track boundary; 0 = on every track change
     fps: 30,              // frame cap (wallpapers don't need 144fps)
     quality: 1,           // canvas resolution multiplier (0.5–1.5). Lower = cheaper on ultrawide
+    batterySaver: true,   // Mac: cap the frame rate while on battery (and lower still in Low Power Mode)
+    batteryFps: 20,       // Mac: frame cap on battery
     source: 'auto',       // auto | lively | mac | demo | off
     pollMs: 2000,         // mac: how often to ask the helper what's playing
     demoSeconds: 14,      // demo track length
     hud: true,
+    hudScale: 1,          // HUD size multiplier (0.5–2.5); shrunk automatically if the right-hand column wouldn't fit
     clock: true,
     clock24: true,
     seconds: false,       // a ticking number in peripheral vision is the opposite of calm
@@ -44,8 +47,10 @@
 
   // --- URL params ---
   const qs = new URLSearchParams(location.search);
+  const urlKeys = new Set();   // settings given explicitly in the URL (they beat platform defaults)
   for (const [k, raw] of qs) {
     if (!(k in DEFAULTS)) continue;
+    urlKeys.add(k);
     const d = DEFAULTS[k];
     if (typeof d === 'boolean') cfg[k] = !/^(0|false|off|no)$/i.test(raw);
     else if (typeof d === 'number') { const n = parseFloat(raw); if (!Number.isNaN(n)) cfg[k] = n; }
@@ -65,5 +70,5 @@
     emit('config', { key: k, value: v });
   }
 
-  window.SW = { cfg, DEFAULTS, SCENES, on, emit, set, isLively: false };
+  window.SW = { cfg, DEFAULTS, SCENES, urlKeys, on, emit, set, isLively: false };
 })();

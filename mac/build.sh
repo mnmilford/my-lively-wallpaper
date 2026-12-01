@@ -16,6 +16,7 @@ rm -rf "$OUT" dist/SIGNAL-WALL-mac.zip
 mkdir -p "$PKG" "$BUILD"
 
 # stamp the version into the source and the embedded Info.plist
+cp mac/helper/*.swift "$BUILD/"
 sed "s/^let version = .*/let version = \"$VERSION\"/" mac/helper/main.swift > "$BUILD/main.swift"
 cp mac/helper/Info.plist "$BUILD/Info.plist"
 plutil -replace CFBundleShortVersionString -string "$VERSION" "$BUILD/Info.plist"
@@ -23,7 +24,7 @@ plutil -replace CFBundleShortVersionString -string "$VERSION" "$BUILD/Info.plist
 for arch in arm64 x86_64; do
   swiftc -O -target "$arch-apple-macos12" \
     -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "$BUILD/Info.plist" \
-    -o "$BUILD/helper-$arch" "$BUILD/main.swift"
+    -o "$BUILD/helper-$arch" "$BUILD"/*.swift
 done
 lipo -create -output "$PKG/signalwall-helper" "$BUILD/helper-arm64" "$BUILD/helper-x86_64"
 # ad-hoc signature (Apple silicon won't run unsigned code); not notarised, see install.sh

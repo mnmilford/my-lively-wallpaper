@@ -4,6 +4,7 @@
 //   GET /                   -> the wallpaper (static files from --root)
 //   GET /api/now-playing    -> what Spotify or Apple Music is playing, as JSON
 //   GET /api/art?k=<key>    -> that track's cover art (same origin, so the colour engine can read its pixels)
+//   GET /api/system         -> CPU / GPU / memory / network, battery and Low Power Mode (system.swift)
 //
 // Track info comes from the Spotify and Music apps' own AppleScript dictionaries, so there's no login,
 // no Spotify developer app and no server to host. macOS asks once for permission to "control" each app.
@@ -212,12 +213,15 @@ func hash(_ s: String) -> String {   // FNV-1a, just to give each cover a stable
 }
 
 let np = NowPlaying()
+let system = SystemStats()
 
 if checkOnly {
     np.refresh()
     let deadline = Date().addingTimeInterval(4)   // give Spotify's cover download a moment
     while np.track != nil, np.art == nil, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
     print(String(decoding: np.json, as: UTF8.self))
+    _ = system.json; Thread.sleep(forTimeInterval: 1)   // CPU and network need two samples
+    print(String(decoding: system.json, as: UTF8.self))
     exit(0)
 }
 
@@ -257,6 +261,8 @@ func handle(_ c: NWConnection, _ request: Data) {
     case "/api/now-playing":
         np.refreshIfStale()
         respond(c, 200, "application/json", np.json, head: head)
+    case "/api/system":
+        respond(c, 200, "application/json", system.json, head: head)
     case "/api/art":
         let k = comps.queryItems?.first { $0.name == "k" }?.value ?? ""
         if let a = np.artData(forHash: k) { respond(c, 200, a.type, a.data, head: head) }
